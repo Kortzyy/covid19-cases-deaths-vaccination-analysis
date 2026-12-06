@@ -1,0 +1,21 @@
+variable,location,value,continent
+deaths_pm,Peru,6587.4,South America
+deaths_pm,Bulgaria,5659.36,Europe
+deaths_pm,North Macedonia,5415.07,Europe
+deaths_pm,Bosnia and Herzegovina,5111.08,Europe
+deaths_pm,Hungary,5058.8,Europe
+cases_pm,Brunei,726383.1,Asia
+cfr_pct,Yemen,18.07450816241105,Asia
+cfr_pct,Sudan,7.885237447845858,Africa
+cfr_pct,Syria,5.508245824843703,Asia
+cfr_pct,Somalia,4.979146850076828,Africa
+cfr_pct,Peru,4.894677729389463,South America
+cfr_pct,Egypt,4.8118010243729445,Africa
+cfr_pct,Mexico,4.391531693324866,North America
+cfr_pct,Bosnia and Herzegovina,4.059399070154742,Europe
+positive_rate_mean,Curacao,0.4826829268292683,North America
+positive_rate_mean,Mexico,0.3068680089485458,North America
+positive_rate_mean,Ecuador,0.2515420560747664,South America
+positive_rate_mean,Suriname,0.2455,South America
+positive_rate_mean,Vietnam,0.23877005347593583,Asia
+positive_rate_mean,Barbados,0.2381904761904762,North America

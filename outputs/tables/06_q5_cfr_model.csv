@@ -1,0 +1,5 @@
+,coef,p
+Intercept,1.1209,0.0042
+positive_rate_mean,1.7906,0.0034
+median_age,-0.0039,0.4533
+log_gdp,-0.2902,0.0173

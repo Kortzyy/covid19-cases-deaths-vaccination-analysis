@@ -1,0 +1,125 @@
+"""Build the case study report from its Markdown source.
+
+    python report/build_report.py            # HTML, plus PDF if a Chrome/Chromium binary is found
+
+Outputs, next to this script:
+  covid19_case_study_report.html  one self-contained file: figures are embedded, so it can be emailed or opened offline
+  covid19_case_study_report.pdf   printed from the HTML by headless Chrome/Chromium (set CHROME=/path/to/chrome if needed)
+Without Chrome, open the HTML in a browser and use Print > Save as PDF (turn off the browser's own headers and footers).
+"""
+import base64, io, os, re, shutil, subprocess, sys
+from pathlib import Path
+import markdown
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+SRC = HERE / 'covid19_case_study_report.md'
+HTML = SRC.with_suffix('.html')
+PDF = SRC.with_suffix('.pdf')
+MAX_IMG_WIDTH = 1800          # px; the PNGs are saved at 200 dpi, which is more than a page needs
+
+CSS = """
+:root { --ink: #191919; --ink2: #5c5c5c; --rule: #e2e2e2; --accent: #257de0; --head: #f3f6fa; }
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+       color: var(--ink); line-height: 1.55; max-width: 50rem; margin: 2.5rem auto 4rem; padding: 0 1.5rem; }
+h1 { font-size: 2.05rem; line-height: 1.2; margin: 0 0 .35rem; }
+h1 + p { font-size: 1.15rem; color: var(--ink2); margin-top: 0; }
+h2 { font-size: 1.45rem; margin: 2.6rem 0 .8rem; padding-top: .9rem; border-top: 2px solid var(--ink); }
+h3 { font-size: 1.12rem; margin: 2rem 0 .5rem; }
+p, li { font-size: 1rem; }
+ul, ol { padding-left: 1.4rem; }
+li { margin: .3rem 0; }
+a { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
+code { font-family: "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace; font-size: .88em;
+       background: #f4f4f4; padding: .08em .3em; border-radius: 3px; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0 1.2rem; font-size: .9rem; }
+th { background: var(--head); text-align: left; font-weight: 600; }
+th, td { padding: .42rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tbody tr:nth-child(even) td { background: #fafbfc; }
+table.meta { width: auto; margin: 1.2rem 0 1.6rem; font-size: .95rem; }
+table.meta thead { display: none; }
+table.meta td { border: 0; background: none !important; padding: .2rem 1.2rem .2rem 0; }
+figure { margin: 1.6rem 0 1.8rem; }
+figure img { width: 100%; height: auto; display: block; }
+figcaption { font-size: .86rem; color: var(--ink2); margin-top: .5rem; line-height: 1.45; }
+nav.contents { border: 1px solid var(--rule); border-radius: 6px; padding: .8rem 1.2rem; margin: 1.4rem 0 0; }
+nav.contents h4 { margin: 0 0 .4rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink2); }
+nav.contents ul { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 2rem; }
+nav.contents li { font-size: .92rem; margin: .15rem 0; }
+@media screen { figure.wide { width: min(72rem, calc(100vw - 3rem)); position: relative; left: 50%; transform: translateX(-50%); } }
+@page { size: Letter; margin: 16mm 15mm 18mm;
+        @bottom-center { content: counter(page) " / " counter(pages); font-size: 8pt; color: #888; } }
+@media print {
+  html { font-size: 10.5pt; }
+  body { max-width: none; margin: 0; padding: 0; }
+  h2.newpage { break-before: page; }
+  hr { display: none; }
+  h2, h3 { break-after: avoid; }
+  figure, tr, nav.contents { break-inside: avoid; }
+  table.meta, thead { break-inside: avoid; }
+  figure img { max-height: 8.6in; object-fit: contain; }
+  a { color: var(--ink); }
+}
+"""
+NEW_PAGE = {'summary', '1-introduction', '3-findings', '4-discussion-insights-across-the-questions', 'appendix-a-reproducing-the-analysis'}
+
+
+def embed(src):
+    """Read a figure, shrink it to MAX_IMG_WIDTH and return a base64 data URI."""
+    img = Image.open((HERE / src).resolve())
+    if img.width > MAX_IMG_WIDTH:
+        img = img.resize((MAX_IMG_WIDTH, round(img.height * MAX_IMG_WIDTH / img.width)), Image.LANCZOS)
+    buf = io.BytesIO(); img.save(buf, 'PNG', optimize=True)
+    return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+
+
+def build_html():
+    md_text = SRC.read_text(encoding='utf-8')
+    body = markdown.markdown(md_text, extensions=['tables', 'toc', 'sane_lists'], output_format='html5')
+    # image paragraph + italic caption paragraph  ->  <figure> with an embedded image and a <figcaption>
+    fig = re.compile(r'<p><img alt="([^"]*)" src="([^"]+)"\s*/?>\s*(?:</p>\s*<p>)?<em>(.*?)</em></p>', re.S)
+    body, n_fig = fig.subn(lambda m: f'<figure><img alt="{m[1]}" src="{embed(m[2])}"><figcaption>{m[3]}</figcaption></figure>', body)
+    body = body.replace('<table>', '<table class="meta">', 1)                       # the title block's key-value table
+    body = re.sub(r'<h2 id="([^"]+)">', lambda m: f'<h2 id="{m[1]}"' + (' class="newpage">' if m[1] in NEW_PAGE else '>'), body)
+    # contents box after the title block, linking every numbered section
+    heads = re.findall(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', body)
+    toc = '<nav class="contents"><h4>Contents</h4><ul>' + ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in heads) + '</ul></nav>'
+    body = body.replace('<figure>', '<figure class="wide">', 1)                     # the six-panel summary figure gets more room on screen
+    body = body.replace('<hr />', toc, 1) if '<hr />' in body else body.replace('<hr>', toc, 1)
+    title = re.search(r'<h1[^>]*>(.*?)</h1>', body)[1]
+    HTML.write_text(f'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+                    f'<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>{title}</title>\n'
+                    f'<style>{CSS}</style>\n</head>\n<body>\n{body}\n</body>\n</html>\n', encoding='utf-8')
+    print(f'HTML: {HTML.name} ({HTML.stat().st_size / 1e6:.1f} MB, {n_fig} figures embedded)')
+
+
+def find_chrome():
+    for c in [os.environ.get('CHROME'), 'google-chrome', 'chromium', 'chromium-browser', 'chrome', 'msedge',
+              '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+              '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+              r'C:\Program Files\Google\Chrome\Application\chrome.exe',
+              r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
+              r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
+              r'C:\Program Files\Microsoft\Edge\Application\msedge.exe']:
+        if c and (shutil.which(c) or Path(c).exists()):
+            return shutil.which(c) or c
+    return None
+
+
+def build_pdf():
+    chrome = find_chrome()
+    if not chrome:
+        print('PDF: no Chrome/Chromium found. Open the HTML in a browser and use Print > Save as PDF.')
+        return
+    subprocess.run([chrome, '--headless', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer',
+                    f'--print-to-pdf={PDF}', HTML.as_uri()], check=True, capture_output=True, timeout=180)
+    print(f'PDF: {PDF.name} ({PDF.stat().st_size / 1e6:.1f} MB)')
+
+
+if __name__ == '__main__':
+    build_html()
+    if '--no-pdf' not in sys.argv:
+        build_pdf()

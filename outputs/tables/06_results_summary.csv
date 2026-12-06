@@ -1,0 +1,12 @@
+question,finding,method,estimate,95% CI / note,p_value,n
+Q1,Deaths per million differ by continent,Kruskal–Wallis,ε² = 0.58,,1.2e-22,194
+Q2,"Vaccination vs later deaths, across countries (raw)",Spearman ρ,+0.48,,5.1e-08,114
+Q2,... after controlling for age & GDP,partial Spearman ρ,-0.01,,0.878,114
+Q2,Within-country: CFR change per +10 pp vaccination,two-way fixed effects,-9.3%,-13.3% to -5.2%,1.9e-05,1298
+Q3,"Stringency +10 pts -> weekly case growth, 1-2 weeks later",two-way fixed effects (country & week),-4.6 log-pts/week,-5.5 to -3.7,1.1e-23,11790
+Q4,Share of variance in log deaths/million explained by median age,OLS R²,0.58,,1.1e-35,180
+Q4,... by age + log GDP + log GDP² (inverted U),OLS R²,0.68,"GDP peak ≈ $14,957",6.6e-43,180
+Q5,"Positivity vs CFR, raw",Spearman ρ,+0.07,,0.362,160
+Q5,"CFR multiplier per +10 pp positivity, adjusted for age & GDP",OLS,x1.51,x1.15 to x1.99,0.003,154
+Q6,"ICU occupancy vs deaths, same week (median across countries)",Spearman ρ,0.87,,,38
+Q6,"Deaths per ICU patient-week, pre-Omicron -> Omicron era",Wilcoxon signed-rank,0.79 -> 1.13,,4.1e-04,37
