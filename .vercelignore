@@ -1,0 +1,8 @@
+# Files the website doesn't need. Vercel leaves these out when it deploys.
+.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/
+data/raw/
+*.py
+*.zip

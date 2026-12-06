@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COVID-19 around the world, 2020–2023: a data analysis case study</title>
+<meta name="description" content="How COVID-19 unfolded in 234 countries and territories from 2020 to 2023, and what shaped its toll: six questions answered with public data and Python, with interactive charts, the full report and the code.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="COVID-19 around the world, 2020–2023: a data analysis case study">
+<meta property="og:description" content="Six questions about how the pandemic unfolded and what shaped its toll, answered with data for 234 countries and territories.">
+<meta name="theme-color" content="#06080d">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233a63ff'/%3E%3Cstop offset='1' stop-color='%231fb5bd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2'%3E%3Ccircle cx='16' cy='16' r='9'/%3E%3Cellipse cx='16' cy='16' rx='4' ry='9'/%3E%3Cpath d='M7 16h18'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="site/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="site/fonts/instrument-serif-latin-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="site/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Fonts: Geist, Geist Mono and Instrument Serif (SIL Open Font License, see site/fonts/) */
+@font-face { font-family: "Geist"; src: url(site/fonts/geist-latin.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url(site/fonts/geist-mono-latin.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url(site/fonts/instrument-serif-latin.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url(site/fonts/instrument-serif-latin-italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+
+:root {
+  --bg: #f6f6f4; --surface: #fff; --tint: #f0f0ed;
+  --ink: #0b0c10; --ink-2: #3b3d45; --ink-3: #64666f;
+  --line: rgba(11, 12, 16, .09); --line-2: rgba(11, 12, 16, .16);
+  --accent: #2f5bea; --night: #06080d; --on-night: rgba(255, 255, 255, .68); --night-link: #a9c1ff;
+  --serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.2, .75, .2, 1);
+  --pad: clamp(20px, 4vw, 40px);
+  --shadow-sm: 0 1px 2px rgba(16, 18, 27, .04), 0 1px 1px rgba(16, 18, 27, .02);
+  --shadow: 0 1px 2px rgba(16, 18, 27, .04), 0 18px 40px -18px rgba(16, 18, 27, .2);
+  --shadow-lg: 0 2px 4px rgba(16, 18, 27, .03), 0 40px 80px -32px rgba(16, 18, 27, .28);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+::selection { background: #cdd8ff; color: var(--ink); }
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.on-night :focus-visible, .hero :focus-visible, .footer :focus-visible { outline-color: #9db7ff; }
+img { max-width: 100%; }
+.container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 var(--pad); }
+.skip { position: fixed; left: 16px; top: -80px; z-index: 100; padding: 10px 16px; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 500; box-shadow: var(--shadow); }
+.skip:focus { top: 16px; }
+.i { width: 18px; height: 18px; flex: none; }
+h1, h2, h3 { font-weight: 400; font-synthesis: none; }
+
+/* ---------- buttons ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid transparent; font: 500 15px/1 var(--sans); letter-spacing: -.005em; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color .2s, border-color .2s, color .2s, box-shadow .25s, transform .25s var(--ease); }
+.btn .i { width: 16px; height: 16px; transition: transform .3s var(--ease); }
+.btn:hover .i-arrow { transform: translateX(3px); }
+.btn:hover .i-down { transform: translateY(2px); }
+.btn:active { transform: scale(.98); }
+.btn-light { background: #fff; color: var(--ink); box-shadow: 0 10px 30px -10px rgba(120, 150, 255, .55); }
+.btn-light:hover { background: #eef2ff; }
+.btn-glass { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .16); color: #fff; }
+.btn-glass:hover { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .26); }
+.btn-ghost { color: rgba(255, 255, 255, .82); padding: 0 8px; }
+.btn-ghost:hover { color: #fff; }
+.btn-dark { background: var(--ink); color: #fff; }
+.btn-dark:hover { background: #262833; }
+.btn-outline { background: var(--surface); border-color: var(--line-2); color: var(--ink); }
+.btn-outline:hover { border-color: var(--ink); }
+.btn-sm { height: 38px; padding: 0 15px; font-size: 14px; gap: 8px; }
+
+/* ---------- navigation ---------- */
+.nav { position: fixed; top: 14px; left: 0; right: 0; z-index: 50; padding: 0 clamp(14px, 3vw, 28px); pointer-events: none; transition: transform .5s var(--ease); }
+.nav.is-hidden { transform: translateY(-100px); }
+.nav-inner { position: relative; pointer-events: auto; max-width: 1180px; height: 58px; margin: 0 auto; display: flex; align-items: center; gap: 6px; padding: 0 8px 0 9px; border: 1px solid transparent; border-radius: 999px; -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); transition: background-color .4s, border-color .4s, box-shadow .4s, color .4s; }
+.nav[data-theme="dark"] .nav-inner { background: rgba(16, 19, 29, .52); border-color: rgba(255, 255, 255, .09); color: #fff; }
+.nav[data-theme="light"] .nav-inner { background: rgba(255, 255, 255, .8); border-color: var(--line); color: var(--ink); box-shadow: 0 10px 30px -14px rgba(16, 18, 27, .22); }
+.brand { display: inline-flex; align-items: center; gap: 11px; height: 42px; padding: 0 10px 0 2px; border-radius: 999px; color: inherit; text-decoration: none; font-size: 15px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #3a63ff, #1fb5bd); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 6px 16px -6px rgba(58, 99, 255, .6); }
+.brand-mark .i { width: 19px; height: 19px; }
+.brand-sub { font-weight: 500; opacity: .55; }
+.nav-links { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.nav-links a { display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 999px; color: inherit; text-decoration: none; font-size: 14.5px; font-weight: 500; opacity: .74; transition: opacity .2s, background-color .2s; }
+.nav-links a:hover { opacity: 1; background: rgba(128, 128, 140, .14); }
+.nav-cta { display: inline-flex; align-items: center; gap: 8px; height: 42px; margin-left: 6px; padding: 0 16px 0 14px; border-radius: 999px; text-decoration: none; font-size: 14.5px; font-weight: 500; transition: background-color .3s, color .3s; }
+.nav-cta .i { width: 17px; height: 17px; }
+.nav[data-theme="dark"] .nav-cta { background: #fff; color: var(--ink); }
+.nav[data-theme="dark"] .nav-cta:hover { background: #e9eeff; }
+.nav[data-theme="light"] .nav-cta { background: var(--ink); color: #fff; }
+.nav[data-theme="light"] .nav-cta:hover { background: #262833; }
+.nav-toggle { display: none; position: relative; width: 42px; height: 42px; margin-left: 6px; border: 0; border-radius: 50%; background: rgba(128, 128, 140, .16); color: inherit; cursor: pointer; }
+.nav-toggle span { position: absolute; left: 13px; right: 13px; height: 1.6px; border-radius: 2px; background: currentColor; transition: transform .35s var(--ease); }
+.nav-toggle span:first-child { top: 17px; }
+.nav-toggle span:last-child { top: 23.5px; }
+.nav.is-open .nav-toggle span:first-child { transform: translateY(3.25px) rotate(45deg); }
+.nav.is-open .nav-toggle span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+
+/* ---------- hero ---------- */
+.hero { position: relative; isolation: isolate; overflow: hidden; margin: 10px; border-radius: 30px; background: var(--night); color: #fff; }
+.hero-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.hero-bg::before { content: ""; position: absolute; inset: 0; background:
+  radial-gradient(55% 60% at 78% 28%, rgba(58, 99, 255, .30), transparent 70%),
+  radial-gradient(38% 45% at 96% 92%, rgba(31, 181, 189, .20), transparent 70%),
+  radial-gradient(45% 50% at 6% 0%, rgba(110, 90, 255, .16), transparent 70%),
+  linear-gradient(180deg, #06080d 0%, #0a0e18 100%); }
+.hero-bg::after { content: ""; position: absolute; inset: 0; opacity: .07; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.hero-map { position: absolute; top: 96px; right: -4%; width: min(1240px, 92%); height: auto; opacity: .62;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%, #000 82%, transparent 100%), linear-gradient(180deg, #000 55%, transparent 100%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, #000 38%, #000 82%, transparent 100%), linear-gradient(180deg, #000 55%, transparent 100%); mask-composite: intersect; }
+.hero-inner { position: relative; padding-top: clamp(140px, 19vh, 196px); padding-bottom: clamp(28px, 4vw, 40px); }
+.chip { display: inline-flex; align-items: center; gap: 10px; height: 34px; margin: 0 0 30px; padding: 0 15px 0 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); font-size: 13.5px; font-weight: 500; color: rgba(255, 255, 255, .84); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.chip-dot { width: 7px; height: 7px; border-radius: 50%; background: linear-gradient(135deg, #7aa2ff, #5eead4); box-shadow: 0 0 0 4px rgba(122, 162, 255, .16); }
+.chip-sep { width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 255, 255, .4); }
+h1 { margin: 0 0 28px; max-width: 13.5em; font: 400 clamp(52px, 7.4vw, 104px)/.95 var(--serif); letter-spacing: -.008em; text-wrap: balance; }
+h1 em { display: inline-block; padding-right: .08em; font-style: italic; color: #b9ccff; background: linear-gradient(100deg, #e8eeff 0%, #a8c1ff 42%, #7fe3d3 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.hero-lede { max-width: 35em; margin: 0 0 38px; font-size: clamp(17px, 1.5vw, 19.5px); line-height: 1.6; color: var(--on-night); }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: clamp(56px, 9vh, 96px) 0 18px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 22px; background: linear-gradient(180deg, rgba(255, 255, 255, .065), rgba(255, 255, 255, .02)); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.stat { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 10px; padding: 24px 26px 22px; }
+.stat + .stat { border-left: 1px solid rgba(255, 255, 255, .08); }
+.stat dd { margin: 0; font: 500 clamp(34px, 3.6vw, 50px)/1 var(--sans); letter-spacing: -.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat dd small { margin-left: .2em; font-size: .46em; font-weight: 500; letter-spacing: -.01em; color: rgba(255, 255, 255, .7); }
+.stat dd [data-count] { display: inline-block; }
+.stat dt { font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, .62); }
+.hero-note { margin: 0; font-size: 13.5px; line-height: 1.5; color: rgba(255, 255, 255, .56); }
+.hero a:not(.btn) { color: var(--night-link); }
+
+/* ---------- sections ---------- */
+.section { padding-top: clamp(88px, 11vw, 148px); }
+.section-head { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: end; gap: 20px 64px; margin-bottom: clamp(32px, 4vw, 56px); }
+.kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 22px; font: 500 12.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.kicker b { font-weight: 500; color: var(--accent); }
+.kicker::after { content: ""; width: 36px; height: 1px; background: var(--line-2); }
+h2 { margin: 0; font: 400 clamp(42px, 5.6vw, 76px)/.98 var(--serif); letter-spacing: -.004em; text-wrap: balance; }
+h2 em { font-style: italic; color: var(--ink-3); }
+.section-lede { max-width: 34em; margin: 0; font-size: 18px; color: var(--ink-2); }
+
+/* ---------- interactive charts ---------- */
+/* the card is a grid, so on phones the full-screen button can move down beside the hint */
+.viewer-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "seg open" "viewer viewer" "hint hint"; align-items: center; column-gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 30px; background: var(--surface); box-shadow: var(--shadow-lg); }
+.viewer-top { display: contents; }
+.seg { grid-area: seg; justify-self: start; position: relative; display: inline-flex; margin: 6px 0 14px 6px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--tint); }
+#open { grid-area: open; margin: 6px 6px 14px 0; }
+.seg-ind { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 999px; background: var(--ink); box-shadow: 0 8px 18px -8px rgba(11, 12, 16, .55); transition: transform .5s var(--ease), width .5s var(--ease); }
+.seg:not(.has-ind) .seg-ind { display: none; }
+.seg-btn { position: relative; z-index: 1; height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-3); font: 500 14.5px/1 var(--sans); white-space: nowrap; cursor: pointer; transition: color .3s; }
+.seg-btn:hover { color: var(--ink); }
+.seg-btn[aria-selected="true"] { color: #fff; }
+.seg:not(.has-ind) .seg-btn[aria-selected="true"] { background: var(--ink); }
+.seg-btn .short { display: none; }
+.viewer { grid-area: viewer; overflow: hidden; border: 1px solid var(--line); border-radius: 21px; background: #fff; }
+.viewer iframe { display: block; width: 100%; height: 560px; border: 0; }
+.viewer-hint { grid-area: hint; display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 14px 10px 6px; font-size: 14.5px; line-height: 1.5; color: var(--ink-3); }
+.viewer-hint .i { margin-top: 1px; color: var(--ink-3); }
+
+/* ---------- findings ---------- */
+.findings { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: start; gap: 56px; }
+.qnav { position: sticky; top: 104px; }
+.qnav .kicker { margin-bottom: 18px; }
+.qnav ol { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--line-2); }
+.qnav a { display: flex; gap: 12px; margin-left: -1px; padding: 9px 0 9px 18px; border-left: 2px solid transparent; color: var(--ink-3); font-size: 14.5px; line-height: 1.35; text-decoration: none; transition: color .25s, border-color .25s; }
+.qnav a:hover { color: var(--ink); }
+.qnav a[aria-current] { color: var(--ink); border-left-color: var(--ink); }
+.qnav .qn { padding-top: 2px; font: 500 12px/1.3 var(--mono); color: var(--ink-3); }
+.qnav a[aria-current] .qn { color: var(--accent); }
+.qlist { display: grid; gap: 20px; }
+.finding { scroll-margin-top: 96px; padding: clamp(24px, 3.4vw, 44px); border: 1px solid var(--line); border-radius: 30px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.finding-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 20px; }
+.qtag { margin: 0; font: 500 12.5px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.badge { display: inline-flex; align-items: center; gap: 9px; height: 30px; padding: 0 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--tint); color: var(--ink-2); font-size: 13px; font-weight: 500; }
+.dots { display: inline-flex; gap: 3px; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+.dots i.off { background: #c9cad0; }
+.finding h3 { max-width: 25em; margin: 0 0 16px; font: 400 clamp(28px, 3vw, 38px)/1.1 var(--serif); letter-spacing: 0; text-wrap: balance; }
+.answer { max-width: 62ch; margin: 0 0 28px; color: var(--ink-2); }
+.answer strong { color: var(--ink); font-weight: 600; }
+.fig { margin: 0 0 26px; }
+.fig a { position: relative; display: block; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+.fig img { display: block; width: 100%; height: auto; transition: transform .8s var(--ease); }
+.fig a:hover img { transform: scale(1.012); }
+.fig-zoom { position: absolute; right: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px; border-radius: 999px; background: rgba(11, 12, 16, .82); color: #fff; font-size: 13px; font-weight: 500; opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s var(--ease); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.fig-zoom .i { width: 14px; height: 14px; }
+.fig a:hover .fig-zoom, .fig a:focus-visible .fig-zoom { opacity: 1; transform: none; }
+@media (hover: none) { .fig-zoom { opacity: 1; transform: none; } }
+.more { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 3px; border-bottom: 1px solid var(--line-2); color: var(--ink); font-size: 15.5px; font-weight: 500; text-decoration: none; transition: border-color .2s; }
+.more .i { width: 16px; height: 16px; transition: transform .3s var(--ease); }
+.more:hover { border-color: var(--ink); }
+.more:hover .i { transform: translateX(3px); }
+.lesson { position: relative; isolation: isolate; overflow: hidden; padding: clamp(30px, 4.6vw, 60px); border-radius: 30px; background: var(--night); color: #fff; }
+.lesson::before { content: ""; position: absolute; z-index: -1; top: -50%; right: -12%; width: 75%; height: 170%; background: radial-gradient(closest-side, rgba(58, 99, 255, .34), transparent); }
+.lesson::after { content: ""; position: absolute; z-index: -1; bottom: -60%; left: -10%; width: 55%; height: 140%; background: radial-gradient(closest-side, rgba(31, 181, 189, .16), transparent); }
+.lesson .kicker { color: rgba(255, 255, 255, .6); }
+.lesson .kicker::after { background: rgba(255, 255, 255, .2); }
+.lesson-big { max-width: 22em; margin: 0 0 18px; font: 400 clamp(30px, 3.6vw, 48px)/1.1 var(--serif); letter-spacing: 0; text-wrap: balance; }
+.lesson-small { margin: 0; color: var(--on-night); }
+
+/* ---------- report and code ---------- */
+.bento { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; }
+.tile { position: relative; display: flex; flex-direction: column; overflow: hidden; padding: clamp(26px, 3.2vw, 42px); border: 1px solid var(--line); border-radius: 30px; background: var(--surface); box-shadow: var(--shadow-sm); transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
+.tile:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.tile .tile-kicker { margin: 0 0 16px; font: 500 12.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.tile h3 { margin: 0 0 12px; font: 400 clamp(32px, 3.2vw, 42px)/1.05 var(--serif); letter-spacing: 0; }
+.tile p { margin: 0 0 26px; color: var(--ink-2); }
+.tile-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.tile-report { grid-row: span 2; isolation: isolate; border-color: transparent; background: var(--night); color: #fff; }
+.tile-report::before { content: ""; position: absolute; z-index: -1; right: -30%; bottom: -30%; width: 110%; height: 90%; background: radial-gradient(closest-side, rgba(58, 99, 255, .38), transparent); }
+.tile-report .tile-kicker { color: rgba(255, 255, 255, .6); }
+.tile-report p { color: var(--on-night); }
+.pages { position: relative; flex: 1; min-height: 300px; margin: 40px calc(-1 * clamp(26px, 3.2vw, 42px)) calc(-1 * clamp(26px, 3.2vw, 42px)); }
+.pages img { position: absolute; bottom: -130px; width: min(55%, 340px); height: auto; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 40px 70px -24px rgba(0, 0, 0, .75); transition: transform .8s var(--ease); }
+.pages img:nth-child(1) { left: 1%; transform: rotate(-9deg) translateY(10px); }
+.pages img:nth-child(2) { left: 24%; bottom: -96px; transform: rotate(-2deg); }
+.pages img:nth-child(3) { left: 47%; bottom: -70px; transform: rotate(6deg); }
+.tile-report:hover .pages img:nth-child(1) { transform: rotate(-12deg) translate(-14px, 4px); }
+.tile-report:hover .pages img:nth-child(2) { transform: rotate(-2deg) translateY(-10px); }
+.tile-report:hover .pages img:nth-child(3) { transform: rotate(9deg) translate(14px, -4px); }
+.code { overflow: hidden; margin: 0 0 26px; padding: 18px 20px; border-radius: 16px; background: #0b0d12; color: #d9dce6; font: 400 12.5px/1.75 var(--mono); white-space: pre; -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent); mask-image: linear-gradient(90deg, #000 72%, transparent); }
+.code .k { color: #c4a7ff; } .code .f { color: #8fb3ff; } .code .s { color: #9fe0b2; } .code .n { color: #f5c78e; } .code .o { color: #7d8293; }
+.repo { display: flex; align-items: center; gap: 14px; margin-top: auto; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--tint); color: var(--ink); text-decoration: none; transition: border-color .25s, background-color .25s; }
+.repo:hover { border-color: var(--line-2); background: #e9e9e5; }
+.repo .gh { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--ink); color: #fff; }
+.repo-name { min-width: 0; font: 500 13.5px/1.4 var(--mono); overflow-wrap: anywhere; }
+.repo-name span { color: var(--ink-3); }
+.repo > .i { margin-left: auto; transition: transform .3s var(--ease); }
+.repo:hover > .i { transform: translate(2px, -2px); }
+
+/* ---------- data ---------- */
+.files { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-2); }
+.file { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto 44px; align-items: center; gap: 22px; padding: 24px 12px; border-bottom: 1px solid var(--line-2); color: inherit; text-decoration: none; transition: background-color .25s; }
+.file:hover { background: rgba(255, 255, 255, .75); }
+.file-ico { position: relative; display: grid; place-items: center; width: 50px; height: 60px; border: 1px solid var(--line-2); border-radius: 8px 16px 8px 8px; background: var(--surface); font: 600 11px/1 var(--mono); letter-spacing: .06em; color: var(--ink-2); box-shadow: var(--shadow-sm); }
+.file-name { display: block; margin-bottom: 4px; font: 500 16px/1.35 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+.file-desc { display: block; font-size: 15px; line-height: 1.5; color: var(--ink-3); }
+.file-size { padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font: 500 12.5px/1 var(--mono); color: var(--ink-2); white-space: nowrap; }
+.file-act { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #fff; transition: transform .35s var(--ease), background-color .25s; }
+.file-act .i { width: 17px; height: 17px; }
+.file:hover .file-act { background: var(--accent); transform: translateY(2px); }
+
+/* ---------- about ---------- */
+.about { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.about-item { padding: clamp(24px, 2.6vw, 34px); border: 1px solid var(--line); border-radius: 26px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.about-item .about-n { margin: 0 0 30px; font: 500 12.5px/1 var(--mono); letter-spacing: .14em; color: var(--accent); }
+.about-item h3 { margin: 0 0 12px; font: 400 30px/1.08 var(--serif); letter-spacing: 0; }
+.about-item p { margin: 0; font-size: 15.5px; color: var(--ink-2); }
+
+/* ---------- footer ---------- */
+.footer { position: relative; isolation: isolate; overflow: hidden; margin: clamp(88px, 11vw, 148px) 10px 10px; border-radius: 30px; background: var(--night); color: var(--on-night); }
+.footer::before { content: ""; position: absolute; z-index: -1; left: -10%; top: -40%; width: 60%; height: 120%; background: radial-gradient(closest-side, rgba(58, 99, 255, .2), transparent); }
+.footer-top { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 36px; padding-top: clamp(48px, 6vw, 72px); padding-bottom: 28px; }
+.footer .brand { color: #fff; padding-left: 0; margin-bottom: 18px; }
+.footer-about { max-width: 26em; margin: 0; font-size: 15px; }
+.footer-h { margin: 6px 0 16px; font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
+.footer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.footer ul a { color: #fff; font-size: 15px; text-decoration: none; opacity: .86; }
+.footer ul a:hover { opacity: 1; text-decoration: underline; }
+.footer-mark { margin: 8px 0 -0.14em; font: 400 clamp(72px, 17vw, 240px)/1 var(--serif); letter-spacing: -.015em; white-space: nowrap; background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .02) 85%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; user-select: none; }
+.footer-base { border-top: 1px solid rgba(255, 255, 255, .08); }
+.footer-base p { margin: 0; padding: 20px 0 26px; font-size: 13.5px; line-height: 1.6; color: rgba(255, 255, 255, .56); }
+.footer-base a { color: rgba(255, 255, 255, .86); }
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-inner > * { animation: rise 1s var(--ease) both; }
+  .hero-inner > :nth-child(2) { animation-delay: .06s; }
+  .hero-inner > :nth-child(3) { animation-delay: .14s; }
+  .hero-inner > :nth-child(4) { animation-delay: .2s; }
+  .hero-inner > :nth-child(5) { animation-delay: .3s; }
+  .hero-inner > :nth-child(6) { animation-delay: .36s; }
+  .hero-map { animation: fade 2.2s ease .2s both; }
+  .reveal-on .reveal { transition: opacity 1s var(--ease), transform 1s var(--ease); }
+  .reveal-on .reveal:not(.is-in) { opacity: 0; transform: translateY(22px); }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } }
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 1080px) {
+  .findings { grid-template-columns: minmax(0, 1fr); }
+  .qnav { display: none; }
+}
+@media (max-width: 900px) {
+  .section-head { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:nth-child(3) { border-left: 0; }
+  .stat:nth-child(n + 3) { border-top: 1px solid rgba(255, 255, 255, .08); }
+  .bento, .about { grid-template-columns: minmax(0, 1fr); }
+  .tile-report { grid-row: auto; }
+  .seg-btn .full { display: none; }
+  .seg-btn .short { display: inline; }
+  .footer-top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .footer-top > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 860px) {
+  .nav-toggle { display: inline-block; }
+  .nav-links { display: none; position: absolute; top: calc(100% + 10px); left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; padding: 8px; border: 1px solid var(--line); border-radius: 24px; background: #fff; color: var(--ink); box-shadow: 0 24px 60px -20px rgba(16, 18, 27, .35); }
+  .nav.is-open .nav-links { display: flex; }
+  .nav-links a { height: 48px; padding: 0 16px; border-radius: 16px; font-size: 16px; opacity: 1; }
+  .nav-links a:hover { background: var(--tint); }
+  .nav-cta { margin-left: auto; padding: 0; width: 42px; justify-content: center; }
+  .nav-cta span { display: none; }
+}
+@media (max-width: 640px) {
+  body { font-size: 16.5px; }
+  .hero, .footer { margin-left: 6px; margin-right: 6px; border-radius: 24px; }
+  .hero { margin-top: 6px; }
+  .hero-map { top: 90px; right: -40%; width: 175%; opacity: .45; }
+  .hero-inner { padding-top: 118px; }
+  .chip { margin-bottom: 24px; font-size: 12.5px; }
+  h1 { margin-bottom: 22px; }
+  .hero-lede { margin-bottom: 30px; }
+  .hero-actions .btn-light, .hero-actions .btn-glass { flex: 1 1 auto; }
+  .stat { padding: 18px 18px 16px; }
+  .stat dt { font-size: 13px; }
+  .brand-sub { display: none; }
+  .viewer-card { grid-template-areas: "seg seg" "viewer viewer" "hint open"; padding: 6px; border-radius: 24px; }
+  .seg { justify-self: stretch; margin: 2px 2px 10px; }
+  .seg-btn { flex: 1 1 auto; height: 38px; padding: 0 12px; font-size: 14px; }
+  .viewer { border-radius: 18px; }
+  .viewer-hint { padding: 12px 6px 6px; font-size: 14px; }
+  .open-label { display: none; }
+  #open { align-self: start; width: 38px; margin: 8px 2px 4px 0; padding: 0; }
+  .finding, .tile, .lesson { border-radius: 24px; }
+  .fig a { border-radius: 14px; }
+  .fig-zoom { right: 8px; bottom: 8px; width: 30px; height: 30px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+  .pages { min-height: 230px; }
+  .file { grid-template-columns: 40px minmax(0, 1fr) 38px; gap: 14px; padding: 20px 4px; }
+  .file-ico { width: 38px; height: 46px; font-size: 9.5px; border-radius: 6px 12px 6px 6px; }
+  .file-size { grid-column: 2; grid-row: 2; justify-self: start; margin-top: -4px; }
+  .file-act { grid-column: 3; grid-row: 1; width: 38px; height: 38px; }
+  .file-name { font-size: 14.5px; }
+  .footer-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 380px) {
+  h1 { font-size: 44px; }
+  .seg-btn { padding: 0 8px; font-size: 13.5px; }
+}
+@media (forced-colors: active) {
+  h1 em, .footer-mark { -webkit-text-fill-color: currentColor; background: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></g></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M7.5 16.5 16.5 7.5M9 7.5h7.5V15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11.5m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5.5M12 7.6v.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" data-theme="dark">
+  <div class="nav-inner">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><svg class="i"><use href="#i-globe"/></svg></span><span>COVID-19 <span class="brand-sub">· Case study</span></span></a>
+    <nav class="nav-links" id="nav-links" aria-label="Sections">
+      <a href="#explore">Explore</a>
+      <a href="#findings">Findings</a>
+      <a href="#deeper">Report and code</a>
+      <a href="#data">Data</a>
+      <a href="#about">About</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/Kortzyy/covid19-cases-deaths-vaccination-analysis" aria-label="GitHub"><svg class="i" aria-hidden="true"><use href="#i-gh"/></svg><span>GitHub</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu"><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero" id="top" aria-labelledby="title">
+    <div class="hero-bg" aria-hidden="true">
+      <img class="hero-map" src="site/img/world-dots.svg" width="1808" height="673" alt="">
+    </div>
+    <div class="container hero-inner">
+      <p class="chip"><span class="chip-dot" aria-hidden="true"></span>Data analysis case study<span class="chip-sep" aria-hidden="true"></span>2020 to 2023</p>
+      <h1 id="title">COVID-19 around the world: <em>what shaped the toll?</em></h1>
+      <p class="hero-lede">Cases, deaths and vaccination in 234 countries and territories, from the first reports in January 2020 to December 2023. Six questions, answered with public data and Python.</p>
+      <div class="hero-actions">
+        <a class="btn btn-light" href="report/covid19_case_study_report.html">Read the report<svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-glass" href="#explore">Explore the charts</a>
+        <a class="btn btn-ghost" href="site/notebook.html">See the code<svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+      <dl class="stats">
+        <div class="stat"><dt>cases reported</dt><dd><span data-count="774">774</span><small>million</small></dd></div>
+        <div class="stat"><dt>deaths reported</dt><dd><span data-count="7.0">7.0</span><small>million</small></dd></div>
+        <div class="stat"><dt>countries and territories</dt><dd><span data-count="234">234</span></dd></div>
+        <div class="stat"><dt>more deaths per million in the Americas and Europe than in Asia and Africa</dt><dd>8–17×</dd></div>
+      </dl>
+      <p class="hero-note">Cases and deaths reported to the World Health Organization, 1 January 2020 to 31 December 2023. Reported counts miss many deaths: see <a href="#about">about the data</a>.</p>
+    </div>
+  </section>
+
+  <section class="section" id="explore" aria-labelledby="explore-title">
+    <div class="container">
+      <header class="section-head reveal">
+        <div>
+          <p class="kicker"><b>01</b>Explore</p>
+          <h2 id="explore-title">Explore the data <em>yourself</em></h2>
+        </div>
+        <p class="section-lede">These charts are interactive. Hover or tap for exact values, scroll or pinch to zoom, and double-click to reset.</p>
+      </header>
+      <div class="viewer-card reveal">
+        <div class="viewer-top">
+          <div class="seg" role="tablist" aria-label="Interactive charts">
+            <span class="seg-ind" aria-hidden="true"></span>
+            <button class="seg-btn" type="button" role="tab" id="tab-deaths" aria-selected="true" aria-controls="viewer"
+              data-src="site/charts/05_map_deaths_per_million.html" data-h="560" data-hs="320"
+              data-title="Interactive map of reported COVID-19 deaths per million, cumulative to the end of 2023"
+              data-hint="Reported deaths per million people by the end of 2023, on a log colour scale. Hover over or tap a country to see its value."><span class="full">Deaths per million</span><span class="short">Deaths</span></button>
+            <button class="seg-btn" type="button" role="tab" id="tab-vax" aria-selected="false" aria-controls="viewer" tabindex="-1"
+              data-src="site/charts/05_map_vaccination_animated.html" data-h="600" data-hs="400"
+              data-title="Animated map of the share of people fully vaccinated, January 2021 to December 2022"
+              data-hint="Press ▶ to play the vaccine rollout from January 2021 to December 2022, or drag the slider to any month."><span class="full">Vaccination, month by month</span><span class="short">Vaccination</span></button>
+            <button class="seg-btn" type="button" role="tab" id="tab-country" aria-selected="false" aria-controls="viewer" tabindex="-1"
+              data-src="site/charts/05_country_explorer.html" data-h="620" data-hs="560"
+              data-title="Interactive chart of weekly deaths and vaccination for any country"
+              data-hint="Choose any of 194 countries from the menu to see its weekly deaths per million next to its vaccination coverage."><span class="full">Country explorer</span><span class="short">By country</span></button>
+          </div>
+          <a class="btn btn-outline btn-sm" id="open" href="site/charts/05_map_deaths_per_million.html" target="_blank" rel="noopener" aria-label="Open full screen"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg><span class="open-label">Full screen</span></a>
+        </div>
+        <div class="viewer" id="viewer" role="tabpanel" aria-labelledby="tab-deaths">
+          <iframe id="chart" src="site/charts/05_map_deaths_per_million.html" title="Interactive map of reported COVID-19 deaths per million, cumulative to the end of 2023" loading="lazy"></iframe>
+        </div>
+        <p class="viewer-hint"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span id="hint">Reported deaths per million people by the end of 2023, on a log colour scale. Hover over or tap a country to see its value.</span></p>
+      </div>
+      <noscript><p>Open each chart on its own page: <a href="site/charts/05_map_deaths_per_million.html">deaths per million</a>, <a href="site/charts/05_map_vaccination_animated.html">vaccination month by month</a>, <a href="site/charts/05_country_explorer.html">country explorer</a>.</p></noscript>
+    </div>
+  </section>
+
+  <section class="section" id="findings" aria-labelledby="findings-title">
+    <div class="container">
+      <header class="section-head reveal">
+        <div>
+          <p class="kicker"><b>02</b>Findings</p>
+          <h2 id="findings-title">Six questions, <em>six answers</em></h2>
+        </div>
+        <p class="section-lede">Each answer comes with the chart behind it and a rating of how strong the evidence is. Click a chart to see it full size.</p>
+      </header>
+
+      <div class="findings">
+        <nav class="qnav" aria-label="Questions">
+          <p class="kicker">Questions</p>
+          <ol>
+            <li><a href="#q1"><span class="qn">01</span>Regional trajectories</a></li>
+            <li><a href="#q2"><span class="qn">02</span>Vaccines and mortality</a></li>
+            <li><a href="#q3"><span class="qn">03</span>Lockdown stringency</a></li>
+            <li><a href="#q4"><span class="qn">04</span>Demographics and wealth</a></li>
+            <li><a href="#q5"><span class="qn">05</span>Testing and reported cases</a></li>
+            <li><a href="#q6"><span class="qn">06</span>Hospital burden</a></li>
+          </ol>
+        </nav>
+
+        <div class="qlist">
+          <article class="finding reveal" id="q1" aria-labelledby="q1-title">
+            <div class="finding-meta">
+              <p class="qtag">Q1 · Regional trajectories</p>
+              <span class="badge"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Strong evidence</span>
+            </div>
+            <h3 id="q1-title">How did the timing and size of case and death waves differ across continents?</h3>
+            <p class="answer"><strong>Very differently.</strong> By the end of 2023, South America, Europe and North America had reported 2,700–3,100 deaths per million people, against 350 in Asia and 180 in Africa. Each continent's deadliest week came at a different time, from January 2021 in Europe and North America to January 2023 in Oceania.</p>
+            <figure class="fig"><a href="outputs/figures/06a_q1_death_share_by_phase.png"><img src="site/img/06a_q1_death_share_by_phase.webp" width="1400" height="493" loading="lazy" alt="Bar chart of when each continent recorded its deaths, by pandemic phase. South America recorded 74% of its deaths before July 2021; Oceania recorded 52% after June 2022."><span class="fig-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg>Full size</span></a></figure>
+            <a class="more" href="report/covid19_case_study_report.html#32-q1-regional-trajectories">Read the full answer<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </article>
+
+          <article class="finding reveal" id="q2" aria-labelledby="q2-title">
+            <div class="finding-meta">
+              <p class="qtag">Q2 · Vaccines and mortality</p>
+              <span class="badge"><span class="dots" aria-hidden="true"><i></i><i></i><i class="off"></i></span>Moderate evidence</span>
+            </div>
+            <h3 id="q2-title">Did countries with higher full-vaccination coverage by mid-2022 see lower death rates afterwards?</h3>
+            <p class="answer"><strong>Not across countries, but yes within them.</strong> More-vaccinated countries reported more deaths afterwards, because their populations were older. Comparing each country with itself over time, every 10 percentage points of full vaccination went with a case fatality rate about 9% lower.</p>
+            <figure class="fig"><a href="outputs/figures/06b_q2_vaccination_raw_vs_adjusted.png"><img src="site/img/06b_q2_vaccination_raw_vs_adjusted.webp" width="1400" height="553" loading="lazy" alt="Two scatter plots of vaccination coverage against later deaths. Left: across countries, higher coverage goes with more later deaths (Spearman rho +0.48). Right: after removing what age and GDP predict, no link is left (partial rho −0.01)."><span class="fig-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg>Full size</span></a></figure>
+            <a class="more" href="report/covid19_case_study_report.html#33-q2-vaccines-and-mortality">Read the full answer<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </article>
+
+          <article class="finding reveal" id="q3" aria-labelledby="q3-title">
+            <div class="finding-meta">
+              <p class="qtag">Q3 · Lockdown stringency</p>
+              <span class="badge"><span class="dots" aria-hidden="true"><i></i><i></i><i class="off"></i></span>Moderate evidence</span>
+            </div>
+            <h3 id="q3-title">Was a higher stringency index associated with slower case growth 2–4 weeks later?</h3>
+            <p class="answer"><strong>Yes.</strong> A 10-point rise in the stringency index went with weekly case growth about 4–4.5% lower one to four weeks later. Part of this may reflect voluntary behaviour that changed at the same time.</p>
+            <figure class="fig"><a href="outputs/figures/06c_q3_stringency_effect_by_week.png"><img src="site/img/06c_q3_stringency_effect_by_week.webp" width="1400" height="541" loading="lazy" alt="Line chart of the change in weekly case growth per 10 extra stringency points, by weeks after the stringency reading, with a 95% confidence band. Growth is lower from one to four weeks later, most clearly after one to two weeks."><span class="fig-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg>Full size</span></a></figure>
+            <a class="more" href="report/covid19_case_study_report.html#34-q3-lockdown-stringency">Read the full answer<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </article>
+
+          <article class="finding reveal" id="q4" aria-labelledby="q4-title">
+            <div class="finding-meta">
+              <p class="qtag">Q4 · Demographics and wealth</p>
+              <span class="badge"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Strong evidence</span>
+            </div>
+            <h3 id="q4-title">How much of the cross-country gap in deaths per million is explained by median age and GDP per capita?</h3>
+            <p class="answer"><strong>Most of it.</strong> Median age alone explains 58% of the differences between countries, and adding GDP per capita raises that to 68%. Ten more years of median age meant about 2.9 times as many deaths per million. At equal age, middle-income countries reported the most.</p>
+            <figure class="fig"><a href="outputs/figures/06d_q4_age_and_wealth.png"><img src="site/img/06d_q4_age_and_wealth.webp" width="1400" height="494" loading="lazy" alt="Two charts. Left: deaths per million rise steeply with median age. Right: at equal median age, deaths peak among middle-income countries."><span class="fig-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg>Full size</span></a></figure>
+            <a class="more" href="report/covid19_case_study_report.html#35-q4-demographics-and-wealth">Read the full answer<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </article>
+
+          <article class="finding reveal" id="q5" aria-labelledby="q5-title">
+            <div class="finding-meta">
+              <p class="qtag">Q5 · Testing and reported cases</p>
+              <span class="badge"><span class="dots" aria-hidden="true"><i></i><i></i><i class="off"></i></span>Moderate evidence</span>
+            </div>
+            <h3 id="q5-title">Did countries with high test-positivity rates likely undercount cases, distorting case fatality rates?</h3>
+            <p class="answer"><strong>Yes, once age and income are held fixed.</strong> Each extra 10 percentage points of test positivity went with a 1.5 times higher reported case fatality rate, consistent with many mild cases going undetected.</p>
+            <figure class="fig"><a href="outputs/figures/06e_q5_testing_vs_cfr.png"><img src="site/img/06e_q5_testing_vs_cfr.webp" width="1400" height="558" loading="lazy" alt="Two scatter plots of test positivity against case fatality rate. Left: the raw values show almost no link. Right: with the part predicted by age and GDP removed, higher positivity goes with a higher case fatality rate."><span class="fig-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg>Full size</span></a></figure>
+            <a class="more" href="report/covid19_case_study_report.html#36-q5-testing-and-reported-cases">Read the full answer<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </article>
+
+          <article class="finding reveal" id="q6" aria-labelledby="q6-title">
+            <div class="finding-meta">
+              <p class="qtag">Q6 · Hospital burden</p>
+              <span class="badge"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Strong evidence for these countries</span>
+            </div>
+            <h3 id="q6-title">Where hospital data exists, how closely did ICU and hospital occupancy track deaths?</h3>
+            <p class="answer"><strong>Very closely.</strong> Weekly occupancy and deaths rose and fell together, with a median correlation of about 0.9 in the 35–38 countries, most of them European, that reported it. After Omicron arrived, each ICU patient-week came with more deaths than before.</p>
+            <figure class="fig"><a href="outputs/figures/06f_q6_icu_vs_deaths.png"><img src="site/img/06f_q6_icu_vs_deaths.webp" width="1400" height="702" loading="lazy" alt="Line charts of ICU patients and weekly deaths, each indexed to its own peak, in the four most populous countries with ICU data. The two lines rise and fall together."><span class="fig-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg>Full size</span></a></figure>
+            <a class="more" href="report/covid19_case_study_report.html#37-q6-hospital-burden">Read the full answer<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </article>
+
+          <aside class="lesson on-night reveal" aria-label="The lesson across all six">
+            <p class="kicker">The lesson across all six</p>
+            <p class="lesson-big">Age structure and reporting capacity shape the reported numbers as much as the virus does.</p>
+            <p class="lesson-small">Comparisons that ignore them can point in the wrong direction.</p>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="deeper" aria-labelledby="deeper-title">
+    <div class="container">
+      <header class="section-head reveal">
+        <div>
+          <p class="kicker"><b>03</b>Report and code</p>
+          <h2 id="deeper-title">Go <em>deeper</em></h2>
+        </div>
+        <p class="section-lede">Everything behind this page: the written report, the code that produced every number, and the repository.</p>
+      </header>
+      <div class="bento">
+        <article class="tile tile-report on-night reveal">
+          <p class="tile-kicker">The report</p>
+          <h3>The full write-up, in 24 pages</h3>
+          <p>Background, data and methods, all six findings in detail, limitations and references.</p>
+          <div class="tile-actions">
+            <a class="btn btn-light" href="report/covid19_case_study_report.html">Read online<svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-glass" href="report/covid19_case_study_report.pdf">PDF, 4 MB<svg class="i i-down" aria-hidden="true"><use href="#i-down"/></svg></a>
+          </div>
+          <div class="pages" aria-hidden="true">
+            <img src="site/img/report-page-10.webp" width="560" height="725" loading="lazy" alt="">
+            <img src="site/img/report-page-2.webp" width="560" height="725" loading="lazy" alt="">
+            <img src="site/img/report-page-1.webp" width="560" height="725" loading="lazy" alt="">
+          </div>
+        </article>
+        <article class="tile reveal">
+          <p class="tile-kicker">The notebook</p>
+          <h3>Every step, in Python</h3>
+          <p>From downloading and cleaning the data to statistical tests and forecasting, with all the code and its output.</p>
+<pre class="code" aria-hidden="true"><span class="n">groups</span> <span class="o">=</span> {c: analysis.loc[analysis[<span class="s">'continent'</span>] <span class="o">==</span> c, <span class="s">'deaths_pm'</span>] <span class="k">for</span> c <span class="k">in</span> CONTINENTS}
+H, p_kw <span class="o">=</span> stats.<span class="f">kruskal</span>(<span class="o">*</span>groups.<span class="f">values</span>())
+eps2 <span class="o">=</span> H <span class="o">/</span> (<span class="f">sum</span>(<span class="f">map</span>(<span class="f">len</span>, groups.<span class="f">values</span>())) <span class="o">-</span> <span class="n">1</span>)
+<span class="f">print</span>(<span class="s">f'Kruskal–Wallis: H = {H:.1f}, p = {p_kw:.1e}, effect size ε² = {eps2:.2f}'</span>)</pre>
+          <div class="tile-actions">
+            <a class="btn btn-dark" href="site/notebook.html">Open the notebook<svg class="i i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-outline" href="covid19_case_study.ipynb" download>Download .ipynb<svg class="i i-down" aria-hidden="true"><use href="#i-down"/></svg></a>
+          </div>
+        </article>
+        <article class="tile reveal">
+          <p class="tile-kicker">The source</p>
+          <h3>On GitHub</h3>
+          <p>The data, the scripts that build the report and this site, and a guide to running it all yourself.</p>
+          <a class="repo" href="https://github.com/Kortzyy/covid19-cases-deaths-vaccination-analysis"><span class="gh" aria-hidden="true"><svg class="i"><use href="#i-gh"/></svg></span><span class="repo-name"><span>Kortzyy /</span> covid19-cases-deaths-vaccination-analysis</span><svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="data" aria-labelledby="data-title">
+    <div class="container">
+      <header class="section-head reveal">
+        <div>
+          <p class="kicker"><b>04</b>Data</p>
+          <h2 id="data-title">Download <em>the data</em></h2>
+        </div>
+        <p class="section-lede">The cleaned data, ready for Excel, Power BI, R or Python.</p>
+      </header>
+      <ul class="files reveal">
+        <li><a class="file" href="data/clean/covid_country_summary.csv" download><span class="file-ico" aria-hidden="true">CSV</span><span><span class="file-name">covid_country_summary.csv</span><span class="file-desc">One row per country: population, median age, GDP per capita, total cases and deaths, deaths per million, case fatality rate, and vaccination, stringency and testing averages.</span></span><span class="file-size">44 KB</span><span class="file-act" aria-hidden="true"><svg class="i"><use href="#i-down"/></svg></span></a></li>
+        <li><a class="file" href="data/clean/covid_weekly_clean.csv" download><span class="file-ico" aria-hidden="true">CSV</span><span><span class="file-name">covid_weekly_clean.csv</span><span class="file-desc">Weekly cases, deaths, vaccination, testing, hospital occupancy and stringency for every country, with reporting backlogs repaired.</span></span><span class="file-size">11 MB</span><span class="file-act" aria-hidden="true"><svg class="i"><use href="#i-down"/></svg></span></a></li>
+        <li><a class="file" href="data/clean/covid_daily_clean.csv" download><span class="file-ico" aria-hidden="true">CSV</span><span><span class="file-name">covid_daily_clean.csv</span><span class="file-desc">The cleaned daily data the weekly table is built from, 1 January 2020 to 31 December 2023.</span></span><span class="file-size">42 MB</span><span class="file-act" aria-hidden="true"><svg class="i"><use href="#i-down"/></svg></span></a></li>
+        <li><a class="file" href="https://github.com/Kortzyy/covid19-cases-deaths-vaccination-analysis/tree/main/outputs/tables"><span class="file-ico" aria-hidden="true">CSV</span><span><span class="file-name">Result tables</span><span class="file-desc">The 22 tables behind every chart and number in the report, on GitHub.</span></span><span class="file-size">22 files</span><span class="file-act" aria-hidden="true"><svg class="i"><use href="#i-out"/></svg></span></a></li>
+        <li><a class="file" href="https://github.com/Kortzyy/covid19-cases-deaths-vaccination-analysis/tree/main/outputs/figures"><span class="file-ico" aria-hidden="true">PNG</span><span><span class="file-name">Charts</span><span class="file-desc">All 23 charts from the analysis, on GitHub.</span></span><span class="file-size">23 files</span><span class="file-act" aria-hidden="true"><svg class="i"><use href="#i-out"/></svg></span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="about" aria-labelledby="about-title">
+    <div class="container">
+      <header class="section-head reveal">
+        <div>
+          <p class="kicker"><b>05</b>About</p>
+          <h2 id="about-title">About <em>the data</em></h2>
+        </div>
+      </header>
+      <div class="about">
+        <div class="about-item reveal">
+          <p class="about-n">01</p>
+          <h3>Where it comes from</h3>
+          <p>The Our World in Data COVID-19 dataset (final release, August 2024), cross-checked against Johns Hopkins University CSSE. The maps use country shapes from Natural Earth.</p>
+        </div>
+        <div class="about-item reveal">
+          <p class="about-n">02</p>
+          <h3>What the numbers mean</h3>
+          <p>Cases and deaths are reported, laboratory-confirmed counts, so they undercount the real toll. The WHO estimated about 14.9 million excess deaths in 2020 and 2021, nearly three times the 5.4 million COVID-19 deaths reported in those years.</p>
+        </div>
+        <div class="about-item reveal">
+          <p class="about-n">03</p>
+          <h3>How it was analysed</h3>
+          <p>Python, with pandas, SciPy, statsmodels, matplotlib and Plotly. The statistical tests use 194 countries, after setting aside territories with fewer than 100,000 people and two countries that reported almost no cases. <a href="report/covid19_case_study_report.html#2-data-and-methodology">Methods in detail</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container footer-top">
+    <div>
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><svg class="i"><use href="#i-globe"/></svg></span><span>COVID-19 <span class="brand-sub">· Case study</span></span></a>
+      <p class="footer-about">A data analysis learning project: how COVID-19 unfolded in 234 countries and territories, from 2020 to 2023, and what shaped its toll.</p>
+    </div>
+    <div>
+      <p class="footer-h">Explore</p>
+      <ul>
+        <li><a href="#explore">Interactive charts</a></li>
+        <li><a href="#findings">Findings</a></li>
+        <li><a href="#data">Data</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-h">Read</p>
+      <ul>
+        <li><a href="report/covid19_case_study_report.html">The report</a></li>
+        <li><a href="report/covid19_case_study_report.pdf">The report as a PDF</a></li>
+        <li><a href="site/notebook.html">The notebook</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-h">Source</p>
+      <ul>
+        <li><a href="https://github.com/Kortzyy/covid19-cases-deaths-vaccination-analysis">GitHub repository</a></li>
+        <li><a href="https://github.com/Kortzyy/covid19-cases-deaths-vaccination-analysis/tree/main/outputs/tables">Result tables</a></li>
+        <li><a href="https://github.com/Kortzyy/covid19-cases-deaths-vaccination-analysis/tree/main/outputs/figures">Charts</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container"><p class="footer-mark" aria-hidden="true">2020–2023</p></div>
+  <div class="footer-base">
+    <div class="container"><p>Data: Our World in Data and Johns Hopkins University CSSE (CC BY 4.0); Natural Earth (public domain). Fonts: Geist and Instrument Serif (SIL Open Font License). <a href="https://github.com/Kortzyy/covid19-cases-deaths-vaccination-analysis">Source on GitHub</a></p></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+
+  // Navigation bar: dark over the hero, light below it; it slides away while scrolling down and
+  // comes back when scrolling up; a menu button on narrow screens.
+  var nav = document.querySelector('.nav'), hero = document.querySelector('.hero');
+  var toggle = nav.querySelector('.nav-toggle'), menu = document.getElementById('nav-links');
+  function setOpen(open) {
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  toggle.addEventListener('click', function () { setOpen(!nav.classList.contains('is-open')); });
+  menu.addEventListener('click', function (e) { if (e.target.closest('a')) setOpen(false); });
+  document.addEventListener('click', function (e) { if (!nav.contains(e.target)) setOpen(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) { setOpen(false); toggle.focus(); }
+  });
+  nav.addEventListener('focusin', function () { nav.classList.remove('is-hidden'); });
+  var lastY = window.scrollY, pending = false;
+  function onScroll() {
+    pending = false;
+    var y = window.scrollY;
+    nav.setAttribute('data-theme', hero.getBoundingClientRect().bottom > 44 ? 'dark' : 'light');
+    if (y > lastY + 4 && y > 400 && !nav.classList.contains('is-open') && !nav.contains(document.activeElement)) nav.classList.add('is-hidden');
+    else if (y < lastY - 4 || y <= 400) nav.classList.remove('is-hidden');
+    lastY = y;
+  }
+  window.addEventListener('scroll', function () {
+    if (!pending) { pending = true; window.requestAnimationFrame(onScroll); }
+  }, { passive: true });
+  onScroll();
+
+  // Sections fade in as they scroll into view (not when the reader prefers less motion).
+  var reveals = document.querySelectorAll('.reveal');
+  if (!reduce && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+    each(reveals, function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('is-in'); else io.observe(el);
+    });
+    root.classList.add('reveal-on');
+  }
+
+  // The key numbers count up once, when the page opens.
+  if (!reduce) each(document.querySelectorAll('[data-count]'), function (el) {
+    var text = el.getAttribute('data-count'), end = parseFloat(text);
+    var decimals = (text.split('.')[1] || '').length, start = null;
+    el.style.minWidth = el.getBoundingClientRect().width + 'px';
+    el.textContent = (0).toFixed(decimals);
+    function step(now) {
+      if (start === null) start = now + 450;
+      var k = Math.min(1, Math.max(0, (now - start) / 1600));
+      el.textContent = (end * (1 - Math.pow(1 - k, 4))).toFixed(decimals);
+      if (k < 1) window.requestAnimationFrame(step); else el.textContent = text;
+    }
+    window.requestAnimationFrame(step);
+  });
+
+  // Tabs for the interactive charts: only the chosen chart loads, and the Back button keeps leaving the page.
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var frame = document.getElementById('chart'), viewer = document.getElementById('viewer');
+  var open = document.getElementById('open'), hint = document.getElementById('hint');
+  var seg = document.querySelector('.seg'), ind = document.querySelector('.seg-ind'), current = tabs[0];
+  // a chart narrower than 600 px draws its compact phone layout, which is shorter
+  function size() { frame.style.height = (frame.clientWidth < 600 ? current.dataset.hs : current.dataset.h) + 'px'; }
+  function moveIndicator(animate) {
+    if (!animate) ind.style.transition = 'none';
+    ind.style.width = current.offsetWidth + 'px';
+    ind.style.transform = 'translateX(' + current.offsetLeft + 'px)';
+    if (!animate) { void ind.offsetWidth; ind.style.transition = ''; }
+  }
+  function select(tab, focus) {
+    current = tab;
+    size();
+    moveIndicator(!reduce);
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    viewer.setAttribute('aria-labelledby', tab.id);
+    frame.title = tab.dataset.title;
+    open.href = tab.dataset.src;
+    hint.textContent = tab.dataset.hint;
+    try { frame.contentWindow.location.replace(tab.dataset.src); } catch (e) { frame.src = tab.dataset.src; }
+    if (focus) tab.focus();
+  }
+  seg.classList.add('has-ind');
+  moveIndicator(false);
+  size();
+  window.addEventListener('resize', function () { size(); moveIndicator(false); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { moveIndicator(false); });
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { if (tab !== current) select(tab, false); });
+    tab.addEventListener('keydown', function (e) {
+      var next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      select(tabs[(next + tabs.length) % tabs.length], true);
+    });
+  });
+
+  // The list of questions beside the findings marks the one being read.
+  var qlinks = document.querySelectorAll('.qnav a');
+  if ('IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        each(qlinks, function (a) {
+          if (a.getAttribute('href') === '#' + e.target.id) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    each(document.querySelectorAll('.finding'), function (el) { spy.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>

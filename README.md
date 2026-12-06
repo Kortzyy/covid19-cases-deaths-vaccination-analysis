@@ -10,12 +10,14 @@ A learning project that analyses the Our World in Data COVID-19 dataset for ever
 
 | Path | What it is |
 |---|---|
+| `index.html` | The website's home page: key numbers, interactive charts, the six findings and downloads |
 | `covid19_case_study.ipynb` | The full analysis in 9 steps: questions, acquisition, cleaning, EDA, visualization, statistics, trend modelling, insights, report |
 | `data/raw/` | Source files (the notebook downloads any that are missing) |
 | `data/clean/` | Cleaned daily and weekly tables and a one-row-per-country summary |
 | `outputs/figures/`, `outputs/tables/` | Every chart (PNG) and result table (CSV) |
 | `outputs/html/` | Interactive Plotly charts: country explorer, deaths-per-million map, animated vaccination map |
 | `report/` | The case study report (Markdown, HTML, PDF) and the script that builds it |
+| `site/` | Files the website needs (fonts, images, phone-friendly copies of the charts, the notebook as a web page), rebuilt by `site/build_site.py` |
 
 ## Run it
 
@@ -25,7 +27,12 @@ Use Python 3.12, 3.13 or 3.14 (not 3.15):
 pip install -r requirements.txt
 jupyter nbconvert --to notebook --execute --inplace covid19_case_study.ipynb   # a few minutes
 python report/build_report.py                                                  # rebuilds the report's HTML and PDF
+python site/build_site.py                                                      # rebuilds the website's files
 ```
+
+## Website
+
+The repository doubles as a static website: `index.html` is the home page, and Vercel (or any static host) can serve the folder as it is. Step 10 of [`HOW_TO_APPLY.md`](HOW_TO_APPLY.md) shows how to put it online. After running the notebook again, `python site/build_site.py` refreshes the files the site needs.
 
 ## Data sources
 
