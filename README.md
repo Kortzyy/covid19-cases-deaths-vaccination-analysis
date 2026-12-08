@@ -4,7 +4,9 @@ A learning project that analyses the Our World in Data COVID-19 dataset for ever
 
 By Kurt Russel ([@Kortzyy](https://github.com/Kortzyy)).
 
-**Read the results:** [`report/covid19_case_study_report.md`](report/covid19_case_study_report.md) (also as HTML and PDF in `report/`).
+**See it live:** <https://covid19-cases-deaths-vaccination-an.vercel.app>, with the interactive charts, the six findings, the full report and the notebook.
+
+**Read the results:** [the report online](https://covid19-cases-deaths-vaccination-an.vercel.app/report/covid19_case_study_report.html) ([PDF](https://covid19-cases-deaths-vaccination-an.vercel.app/report/covid19_case_study_report.pdf)), or [`report/covid19_case_study_report.md`](report/covid19_case_study_report.md) here on GitHub.
 
 **Setting it up on your own computer?** Follow [`HOW_TO_APPLY.md`](HOW_TO_APPLY.md).
 
@@ -34,7 +36,7 @@ python site/build_site.py                                                      #
 
 ## Website
 
-The repository doubles as a static website: `index.html` is the home page, and Vercel (or any static host) can serve the folder as it is, with no build step. Step 10 of [`HOW_TO_APPLY.md`](HOW_TO_APPLY.md) shows how to put it online.
+The repository doubles as a static website, live at <https://covid19-cases-deaths-vaccination-an.vercel.app>. `index.html` is the home page, and Vercel (or any static host) can serve the folder as it is, with no build step. Step 10 of [`HOW_TO_APPLY.md`](HOW_TO_APPLY.md) shows how to put it online.
 
 * The three interactive charts (deaths map, vaccination map, country explorer) are drawn on the page by `site/assets/charts.js` from small data files in `site/data/`, which `site/build_site.py` makes from the notebook's charts in `outputs/html/` and the tables in `data/clean/`.
 * Plotly is served from the site itself (`site/assets/vendor/`, the `plotly.js-geo-dist-min` 4.1.1 bundle, MIT licence), so the site loads nothing from other websites.
