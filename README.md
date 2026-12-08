@@ -2,6 +2,8 @@
 
 A learning project that analyses the Our World in Data COVID-19 dataset for every country from January 2020 to December 2023, cross-checked against Johns Hopkins CSSE. It answers six research questions on regional waves, vaccination, lockdown stringency, age and wealth, testing, and hospital burden.
 
+By Kurt Russel ([@Kortzyy](https://github.com/Kortzyy)).
+
 **Read the results:** [`report/covid19_case_study_report.md`](report/covid19_case_study_report.md) (also as HTML and PDF in `report/`).
 
 **Setting it up on your own computer?** Follow [`HOW_TO_APPLY.md`](HOW_TO_APPLY.md).
@@ -17,7 +19,7 @@ A learning project that analyses the Our World in Data COVID-19 dataset for ever
 | `outputs/figures/`, `outputs/tables/` | Every chart (PNG) and result table (CSV) |
 | `outputs/html/` | Interactive Plotly charts: country explorer, deaths-per-million map, animated vaccination map |
 | `report/` | The case study report (Markdown, HTML, PDF) and the script that builds it |
-| `site/` | Files the website needs (fonts, images, phone-friendly copies of the charts, the notebook as a web page), rebuilt by `site/build_site.py` |
+| `site/` | Files the website needs: its stylesheet and scripts (`assets/`), the chart data (`data/`), full-screen chart pages (`charts/`), fonts, images and the notebook as a web page. `site/build_site.py` rebuilds the data, images and notebook page |
 
 ## Run it
 
@@ -32,7 +34,11 @@ python site/build_site.py                                                      #
 
 ## Website
 
-The repository doubles as a static website: `index.html` is the home page, and Vercel (or any static host) can serve the folder as it is. Step 10 of [`HOW_TO_APPLY.md`](HOW_TO_APPLY.md) shows how to put it online. After running the notebook again, `python site/build_site.py` refreshes the files the site needs.
+The repository doubles as a static website: `index.html` is the home page, and Vercel (or any static host) can serve the folder as it is, with no build step. Step 10 of [`HOW_TO_APPLY.md`](HOW_TO_APPLY.md) shows how to put it online.
+
+* The three interactive charts (deaths map, vaccination map, country explorer) are drawn on the page by `site/assets/charts.js` from small data files in `site/data/`, which `site/build_site.py` makes from the notebook's charts in `outputs/html/` and the tables in `data/clean/`.
+* Plotly is served from the site itself (`site/assets/vendor/`, the `plotly.js-geo-dist-min` 4.1.1 bundle, MIT licence), so the site loads nothing from other websites.
+* After running the notebook again, `python site/build_site.py` refreshes the chart data, the images and the notebook page.
 
 ## Data sources
 

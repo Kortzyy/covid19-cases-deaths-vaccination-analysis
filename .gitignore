@@ -7,5 +7,6 @@ __pycache__/
 # Large raw download (about 100 MB): the notebook downloads it again when it is missing
 data/raw/owid-covid-data.csv
 
-# The delivery zip, if you saved it in this folder
+# The delivery zip and update patch, if you saved them in this folder
 covid19_case_study_project.zip
+covid19_case_study_update.patch

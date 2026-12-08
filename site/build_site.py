@@ -1,176 +1,208 @@
 """Build the website's generated files from the analysis outputs.
 
 The website is the repository itself: index.html is the home page, and it links to the
-report, the interactive charts and the data. This script makes the things the home page
-needs that the notebook doesn't produce:
+report, the notebook and the data. This script turns the analysis outputs into the web-ready
+files the site needs:
 
+  site/data/*.js       the data behind the three interactive charts: the two maps come from the
+                       notebook's interactive charts in outputs/html/, and the country explorer
+                       from the clean tables in data/clean/ and outputs/tables/
   site/img/*.webp      web-sized copies of the six findings charts (the PNGs are 2,000+ px wide),
-                       and small pictures of three report pages (these need pdftoppm, from
-                       poppler; without it the pictures already in site/img/ are kept)
-  site/charts/*.html   copies of the interactive charts in outputs/html/ in the site's font and
-                       tooltip style, that also fit a phone screen: when a chart is narrower than
-                       600 px, it gets a compact layout
-  site/notebook.html   the notebook as a web page, with all its code and outputs
+                       and pictures of three report pages (these need pdftoppm, from poppler;
+                       without it the pictures already in site/img/ are kept)
+  site/notebook.html   the notebook as a web page, with lighter images and no unused scripts
 
-The fonts in site/fonts/ (Geist, Geist Mono and Instrument Serif, SIL Open Font License) and the
-dotted world map in site/img/world-dots.svg (made from Natural Earth land shapes) don't change
-when the analysis does, so this script leaves them alone.
+It doesn't touch the hand-written parts of the site: index.html, site/assets/ (the site's CSS
+and JavaScript, and the plotly.js geo bundle), site/charts/ (the full-screen chart pages) and
+site/fonts/.
 
 Run it from the repository folder after running the notebook (and report/build_report.py):
 
     python site/build_site.py
 """
 from pathlib import Path
+import base64
+import io
 import json
+import math
 import re
 import shutil
 import subprocess
 import tempfile
 
 import nbformat
+import numpy as np
+import pandas as pd
 from nbconvert import HTMLExporter
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 FIGURES = ROOT / 'outputs' / 'figures'
 CHARTS_IN = ROOT / 'outputs' / 'html'
+TABLES = ROOT / 'outputs' / 'tables'
+CLEAN = ROOT / 'data' / 'clean'
 IMG = ROOT / 'site' / 'img'
-CHARTS_OUT = ROOT / 'site' / 'charts'
+DATA_OUT = ROOT / 'site' / 'data'
 NOTEBOOK = ROOT / 'covid19_case_study.ipynb'
 NOTEBOOK_HTML = ROOT / 'site' / 'notebook.html'
 REPORT_PDF = ROOT / 'report' / 'covid19_case_study_report.pdf'
-REPORT_PAGES = {1: 'report-page-1', 2: 'report-page-2', 10: 'report-page-10'}   # page number: file name
-THUMB_WIDTH = 560    # px: the home page shows them about 260 px wide
-
-# Compact layout for each chart on phones (see CHART_SCRIPT), applied before the chart is first drawn.
-# 'trace' changes the first trace, 'layout' the layout, both by Plotly attribute path.
-# shortTitle: cut the title at its colon, also after the country menu changes it.
-CHARTS = {
-    '05_map_deaths_per_million': {
-        'page_title': 'Deaths per million, by country',
-        'trace': {'colorbar.orientation': 'h', 'colorbar.x': 0.5, 'colorbar.xanchor': 'center',
-                  'colorbar.y': 0, 'colorbar.yanchor': 'top', 'colorbar.len': 0.9, 'colorbar.thickness': 10,
-                  'colorbar.title.text': 'Deaths per million (log scale)', 'colorbar.title.side': 'top'},
-        'layout': {'title.text': 'Reported deaths per million, to end-2023', 'title.font.size': 13,
-                   'height': 320, 'margin.t': 40, 'margin.b': 70},
-    },
-    '05_map_vaccination_animated': {
-        'page_title': 'Vaccination, month by month',
-        'layout': {'title.text': '% of people fully vaccinated, by month', 'title.font.size': 14,
-                   'coloraxis.colorbar.orientation': 'h', 'coloraxis.colorbar.x': 0.5,
-                   'coloraxis.colorbar.xanchor': 'center', 'coloraxis.colorbar.y': 1.02,
-                   'coloraxis.colorbar.yanchor': 'bottom', 'coloraxis.colorbar.len': 0.9,
-                   'coloraxis.colorbar.thickness': 10, 'coloraxis.colorbar.title.side': 'top',
-                   'height': 400, 'margin.t': 105,
-                   'updatemenus[0].x': 0, 'updatemenus[0].xanchor': 'left',
-                   'sliders[0].x': 0.27, 'sliders[0].len': 0.73, 'sliders[0].currentvalue.prefix': '',
-                   'sliders[0].currentvalue.font.color': '#191919', 'sliders[0].font.color': 'rgba(0,0,0,0)',
-                   'sliders[0].tickcolor': 'rgba(0,0,0,0)'},
-    },
-    '05_country_explorer': {
-        'page_title': 'Country explorer',
-        'layout': {'title.font.size': 15, 'height': 560, 'margin.l': 44, 'margin.r': 12, 'margin.t': 130,
-                   'updatemenus[0].x': 0, 'updatemenus[0].xanchor': 'left', 'updatemenus[0].y': 1.12,
-                   'annotations[2].visible': False, 'annotations[0].font.size': 13,
-                   'annotations[1].font.size': 13},
-        'shortTitle': True,
-    },
-}
-
-CHART_SCRIPT = """<style>
-@font-face { font-family: "Geist"; src: url(../fonts/geist-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-body { margin: 0; }
-</style>
-<script>
-/* Added by site/build_site.py, applied before the chart is first drawn: the site's font, dark
-   tooltips, and a compact layout when the chart is narrower than 600 px (phones). */
-(function () {
-  if (!window.Plotly) return;
-  var cfg = %s, narrow = window.innerWidth < 600;
-  var FONT = 'Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-  var THEME = { 'font.family': FONT, 'hoverlabel.font.family': FONT, 'hoverlabel.font.color': '#ffffff',
-                'hoverlabel.bgcolor': '#0b0d12', 'hoverlabel.bordercolor': '#0b0d12',
-                'modebar.bgcolor': 'rgba(255,255,255,0.85)', 'modebar.color': '#9a9ca5', 'modebar.activecolor': '#0b0d12' };
-  function set(obj, path, value) {
-    var keys = path.replace(/\\[(\\d+)\\]/g, '.$1').split('.');
-    for (var i = 0; i < keys.length - 1; i++) {
-      if (obj[keys[i]] == null) obj[keys[i]] = {};
-      obj = obj[keys[i]];
-    }
-    obj[keys[keys.length - 1]] = value;
-  }
-  function short(text) { return text && text.indexOf(':') > 0 ? text.split(':')[0] : text; }
-  function fontReady() {   // draw once the font is in, so labels are measured in it (at most 1.5 s)
-    if (!document.fonts || !document.fonts.load) return Promise.resolve();
-    var wait = new Promise(function (done) { setTimeout(done, 1500); });
-    return Promise.race([document.fonts.load('400 13px Geist'), wait]).catch(function () {});
-  }
-  var newPlot = Plotly.newPlot;
-  Plotly.newPlot = function (gd, data, layout, config) {
-    Plotly.newPlot = newPlot;
-    layout = layout || {};
-    if (typeof layout.title === 'string') layout.title = { text: layout.title };
-    Object.keys(THEME).forEach(function (k) { set(layout, k, THEME[k]); });
-    if (layout.title) set(layout, 'title.font.family', FONT);
-    config = Object.assign({}, config, { displaylogo: false });
-    var div = typeof gd === 'string' ? document.getElementById(gd) : gd;
-    if (narrow) {
-      Object.keys(cfg.trace || {}).forEach(function (k) { set(data[0], k, cfg.trace[k]); });
-      Object.keys(cfg.layout || {}).forEach(function (k) { set(layout, k, cfg.layout[k]); });
-      if (cfg.shortTitle && layout.title) layout.title.text = short(layout.title.text);
-      if (div && layout.height) div.parentElement.style.height = layout.height + 'px';
-      config.displayModeBar = false;
-    }
-    var drawn = fontReady().then(function () { return newPlot.call(Plotly, gd, data, layout, config); });
-    if (narrow && cfg.shortTitle) drawn.then(function (div) {
-      div.on('plotly_update', function () {
-        var t = div.layout.title && div.layout.title.text;
-        if (short(t) !== t) Plotly.relayout(div, { 'title.text': short(t) });
-      });
-    });
-    return drawn;
-  };
-})();
-</script>
-"""
 
 FINDINGS_CHARTS = ['06a_q1_death_share_by_phase', '06b_q2_vaccination_raw_vs_adjusted',
                    '06c_q3_stringency_effect_by_week', '06d_q4_age_and_wealth',
                    '06e_q5_testing_vs_cfr', '06f_q6_icu_vs_deaths']
-WIDTH = 1400        # px: sharp at the ~700 px the home page shows them, on high-density screens too
+FINDINGS_WIDTH = 1400        # px: sharp at the ~800 px the home page shows them, on high-density screens too
+REPORT_PAGES = {1: 'report-page-1', 2: 'report-page-2', 10: 'report-page-10'}   # page number: file name
+THUMB_WIDTH = 560            # px: the home page shows them about 200 px wide
+NOTEBOOK_IMG_WIDTH = 1400    # px: the notebook page is at most about 1,000 px wide
 
-# a slim bar at the top of the notebook page, in the site's style, leading back to the home page
-# (the negative margin cancels the page's 8 px margin and 10 px padding, so the bar runs edge to edge)
-BACK_BAR = """<style>
-@font-face { font-family: "Geist"; src: url(fonts/geist-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-.site-bar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 12px 20px;
-  margin: -18px -18px 18px; padding: 10px clamp(14px, 3vw, 28px); background: rgba(6, 8, 13, .94); color: #fff;
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255, 255, 255, .08);
-  font: 500 14px/1.4 Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.site-bar a { color: #fff; text-decoration: none; }
-.site-bar .sb-back { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
-.site-bar .sb-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
-  background: linear-gradient(135deg, #3a63ff, #1fb5bd); }
-.site-bar .sb-note { color: rgba(255, 255, 255, .62); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.site-bar .sb-dl { margin-left: auto; display: inline-flex; align-items: center; height: 34px; padding: 0 14px;
-  border-radius: 999px; background: #fff; color: #0b0d12; white-space: nowrap; }
-.site-bar .sb-dl:hover { background: #e9eeff; }
-.site-bar a:focus-visible { outline: 2px solid #9db7ff; outline-offset: 3px; border-radius: 8px; }
-@media (max-width: 640px) { .site-bar .sb-note { display: none; } }
-</style>
-<div class="site-bar">
-<a class="sb-back" href="../index.html"><span class="sb-mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span>&larr; COVID-19 case study</a>
-<span class="sb-note">The notebook: every step of the analysis, with its code and output</span>
-<a class="sb-dl" href="../covid19_case_study.ipynb" download>Download .ipynb</a>
-</div>
-"""
 
+# ---------- reading the notebook's interactive charts ----------
+
+def plotly_call_args(html, call):
+    """The arguments of the first `call(...)` in a page written by plotly's write_html,
+    e.g. plotly_call_args(html, 'Plotly.newPlot') -> [div id, data, layout, config]."""
+    start = html.find(call + '(')
+    if start < 0:
+        raise ValueError(f'{call}( not found: was the chart saved with plotly\'s write_html?')
+    i, args, decoder = start + len(call) + 1, [], json.JSONDecoder()
+    while True:
+        while html[i] in ' \t\r\n,':
+            i += 1
+        if html[i] == ')':
+            return args
+        if html[i] == "'":                               # the div id is a single-quoted JavaScript string
+            end = html.index("'", i + 1)
+            args.append(html[i + 1:end])
+            i = end + 1
+        else:
+            value, i = decoder.raw_decode(html, i)
+            args.append(value)
+
+
+def decode_arrays(obj):
+    """plotly stores numeric arrays as {"dtype": "f8", "bdata": "<base64>"}: turn them back into lists."""
+    if isinstance(obj, dict):
+        if 'bdata' in obj and 'dtype' in obj:
+            values = np.frombuffer(base64.b64decode(obj['bdata']), dtype=np.dtype(obj['dtype']))
+            if 'shape' in obj:
+                shape = obj['shape'] if isinstance(obj['shape'], list) else [int(n) for n in str(obj['shape']).split(',')]
+                values = values.reshape(shape)
+            return values.tolist()
+        return {key: decode_arrays(value) for key, value in obj.items()}
+    if isinstance(obj, list):
+        return [decode_arrays(value) for value in obj]
+    return obj
+
+
+def read_chart(name):
+    """Data, layout and animation frames of one of the notebook's charts in outputs/html/."""
+    html = (CHARTS_IN / f'{name}.html').read_text(encoding='utf-8')
+    _, data, layout, _ = plotly_call_args(html, 'Plotly.newPlot')
+    frames = plotly_call_args(html, 'Plotly.addFrames')[1] if 'Plotly.addFrames(' in html else []
+    return decode_arrays(data), layout, decode_arrays(frames)
+
+
+def clean_number(value, digits):
+    """Round for the web; NaN and None become null; whole numbers lose their '.0'."""
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return None
+    value = round(float(value), digits)
+    return int(value) if value.is_integer() else value
+
+
+def write_data(name, payload, source):
+    """Save chart data as a small script, so the charts also work when index.html is opened
+    straight from the disk (browsers block fetch() for file:// pages, but not <script src>)."""
+    DATA_OUT.mkdir(parents=True, exist_ok=True)
+    out = DATA_OUT / f'{name}.js'
+    text = json.dumps(payload, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+    out.write_text(f'/* Generated by site/build_site.py from {source}. Do not edit by hand. */\n'
+                   f'(window.COVID_DATA = window.COVID_DATA || {{}})[{json.dumps(name)}] = {text};\n', encoding='utf-8')
+    print(f'{out.relative_to(ROOT)}  {out.stat().st_size / 1e3:.0f} KB')
+
+
+def build_chart_data():
+    # the 194 countries of the analysis set, as in the notebook: no tiny territories, no zero reporters
+    summary = pd.read_csv(CLEAN / 'covid_country_summary.csv')
+    analysis = summary[~summary['flag_zero_reporting'] & ~summary['flag_small_pop']].sort_values('location')
+    in_explorer = sorted(analysis['iso_code'])    # the maps link these countries to the explorer
+
+    # deaths per million map: the countries, values and colour scale the notebook drew
+    data, _, _ = read_chart('05_map_deaths_per_million')
+    deaths = data[0]
+    geojson = deaths['geojson']
+    write_data('world', {'type': 'FeatureCollection', 'features': geojson['features']},
+               'the country shapes in outputs/html/05_map_deaths_per_million.html')
+    write_data('deaths', {
+        'iso': deaths['locations'],
+        'name': [row[0] for row in deaths['customdata']],
+        'deaths_pm': [clean_number(row[1], 1) for row in deaths['customdata']],
+        'cases_pm': [clean_number(row[2], 0) for row in deaths['customdata']],
+        'cfr': [clean_number(row[3], 2) for row in deaths['customdata']],
+        'z': [clean_number(z, 4) for z in deaths['z']],
+        'zmin': deaths['zmin'], 'zmax': deaths['zmax'],
+        'colorscale': deaths['colorscale'],
+        'ticks': {'values': [clean_number(v, 4) for v in deaths['colorbar']['tickvals']],
+                  'labels': deaths['colorbar']['ticktext']},
+        'in_explorer': in_explorer,
+    }, 'outputs/html/05_map_deaths_per_million.html')
+
+    # vaccination map: one colour per country for each month
+    data, layout, frames = read_chart('05_map_vaccination_animated')
+    first = frames[0]['data'][0]
+    if any(frame['data'][0]['locations'] != first['locations'] for frame in frames):
+        raise ValueError('the vaccination frames list different countries')
+    axis = layout['coloraxis']
+    write_data('vaccination', {
+        'months': [frame['name'] for frame in frames],
+        'iso': first['locations'],
+        'name': first['hovertext'],
+        'z': [[clean_number(z, 1) for z in frame['data'][0]['z']] for frame in frames],
+        'cmin': axis['cmin'], 'cmax': axis['cmax'],
+        'colorscale': axis['colorscale'],
+        'in_explorer': in_explorer,
+    }, 'outputs/html/05_map_vaccination_animated.html')
+
+    # country explorer: the same 194 countries and weekly series as the notebook's explorer, plus each
+    # country's continent as a whole (population-weighted, from the notebook's step 5.4) for comparison
+    weekly = pd.read_csv(CLEAN / 'covid_weekly_clean.csv', parse_dates=['date'],
+                         usecols=['location', 'date', 'weekly_deaths_adj', 'weekly_deaths_adj_per_million',
+                                  'people_fully_vaccinated_per_hundred'])
+
+    # the home page's opening chart: deaths reported worldwide each week (all 234 countries and territories)
+    world_weekly = weekly.groupby('date')['weekly_deaths_adj'].sum()
+    write_data('global', {
+        'dates': [d.strftime('%Y-%m-%d') for d in world_weekly.index],
+        'deaths': [clean_number(v, 0) for v in world_weekly],
+    }, 'data/clean/covid_weekly_clean.csv')
+
+    weekly = weekly[weekly['location'].isin(analysis['location'])]
+    dates = sorted(weekly['date'].unique())
+    deaths_wide = weekly.pivot(index='date', columns='location', values='weekly_deaths_adj_per_million').reindex(dates)
+    vax_wide = weekly.pivot(index='date', columns='location', values='people_fully_vaccinated_per_hundred').reindex(dates)
+    continents = pd.read_csv(TABLES / 'continent_weekly_per_million.csv', parse_dates=['date'])
+    continents = continents.pivot(index='date', columns='continent', values='deaths_pm').reindex(dates)
+    write_data('explorer', {
+        'dates': [pd.Timestamp(d).strftime('%Y-%m-%d') for d in dates],
+        'continents': {name: [clean_number(v, 2) for v in continents[name]] for name in continents.columns},
+        'countries': [{
+            'name': row.location, 'iso': row.iso_code, 'continent': row.continent,
+            'population': int(row.population),
+            'deaths_pm': clean_number(row.deaths_pm, 1), 'cfr': clean_number(row.cfr_pct, 2),
+            'vax_mid2022': clean_number(row.vax_full_mid2022, 1),
+            'deaths': [clean_number(v, 2) for v in deaths_wide[row.location]],
+            'vax': [clean_number(v, 1) for v in vax_wide[row.location]],
+        } for row in analysis.itertuples()],
+    }, 'data/clean/ and outputs/tables/continent_weekly_per_million.csv')
+
+
+# ---------- pictures ----------
 
 def build_images():
     IMG.mkdir(parents=True, exist_ok=True)
     for name in FINDINGS_CHARTS:
         img = Image.open(FIGURES / f'{name}.png').convert('RGB')
-        img = img.resize((WIDTH, round(img.height * WIDTH / img.width)), Image.LANCZOS)
+        img = img.resize((FINDINGS_WIDTH, round(img.height * FINDINGS_WIDTH / img.width)), Image.LANCZOS)
         out = IMG / f'{name}.webp'
         img.save(out, 'WEBP', quality=82, method=6)
         print(f'{out.relative_to(ROOT)}  {img.width}x{img.height}  {out.stat().st_size / 1e3:.0f} KB')
@@ -192,32 +224,73 @@ def build_report_thumbnails():
             print(f'{out.relative_to(ROOT)}  {img.width}x{img.height}  {out.stat().st_size / 1e3:.0f} KB')
 
 
-def build_charts():
-    CHARTS_OUT.mkdir(parents=True, exist_ok=True)
-    for name, cfg in CHARTS.items():
-        html = (CHARTS_IN / f'{name}.html').read_text(encoding='utf-8')
-        compact = {k: v for k, v in cfg.items() if k != 'page_title'}
-        head = ('<head><meta name="viewport" content="width=device-width, initial-scale=1">'
-                f'<title>{cfg["page_title"]} · COVID-19 case study</title>')
-        html = html.replace('<head>', head, 1)
-        plotly_js = re.search(r'<script[^>]*src="https://cdn\.plot\.ly/[^"]+"[^>]*></script>', html)[0]
-        html = html.replace(plotly_js, plotly_js + CHART_SCRIPT % json.dumps(compact), 1)
-        out = CHARTS_OUT / f'{name}.html'
-        out.write_text(html, encoding='utf-8')
-        print(f'{out.relative_to(ROOT)}  {out.stat().st_size / 1e6:.1f} MB')
+# ---------- the notebook as a web page ----------
+
+# a slim bar at the top of the notebook page, in the site's style, leading back to the home page
+# (the negative margin cancels the page's 8 px margin and 10 px padding, so the bar runs edge to edge)
+BACK_BAR = """<style>
+@font-face { font-family: "Geist"; src: url(fonts/geist-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+.site-bar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 12px 20px;
+  margin: -18px -18px 24px; padding: 10px clamp(14px, 3vw, 28px); background: rgba(255, 255, 255, .92);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid #e6e6e1; color: #14161b;
+  font: 500 14px/1.4 Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.site-bar a { color: inherit; text-decoration: none; }
+.site-bar .sb-back { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.site-bar .sb-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #14161b; }
+.site-bar .sb-note { color: #61646d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.site-bar .sb-dl { margin-left: auto; display: inline-flex; align-items: center; height: 34px; padding: 0 14px;
+  border: 1px solid #d6d6d0; border-radius: 999px; background: #fff; white-space: nowrap; }
+.site-bar .sb-dl:hover { border-color: #14161b; }
+.site-bar a:focus-visible { outline: 2px solid #1b64be; outline-offset: 3px; border-radius: 8px; }
+@media (max-width: 640px) { .site-bar .sb-note { display: none; } }
+</style>
+<div class="site-bar">
+<a class="sb-back" href="../index.html"><span class="sb-mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span>&larr; COVID-19 Case Study</a>
+<span class="sb-note">The notebook: every step of the analysis, with its code and output</span>
+<a class="sb-dl" href="../covid19_case_study.ipynb" download>Download .ipynb</a>
+</div>
+"""
+
+
+def uses_math(nb):
+    """True if a Markdown cell has LaTeX that MathJax would need to draw."""
+    text = '\n'.join(cell.source for cell in nb.cells if cell.cell_type == 'markdown')
+    return bool(re.search(r'\$\$|\\\(|\\\[|\$[^$\n]+\$', text))
+
+
+def lighter_image(match):
+    """Re-encode one embedded PNG chart as a WebP at most NOTEBOOK_IMG_WIDTH wide (about 5 times smaller)."""
+    img = Image.open(io.BytesIO(base64.b64decode(match[1])))
+    img = img.convert('RGBA' if 'A' in img.getbands() else 'RGB')
+    if img.width > NOTEBOOK_IMG_WIDTH:
+        img = img.resize((NOTEBOOK_IMG_WIDTH, round(img.height * NOTEBOOK_IMG_WIDTH / img.width)), Image.LANCZOS)
+    buf = io.BytesIO()
+    img.save(buf, 'WEBP', quality=85, method=6)
+    return 'src="data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode('ascii') + '"'
 
 
 def build_notebook_page():
     nb = nbformat.read(NOTEBOOK, as_version=4)
     html, _ = HTMLExporter(template_name='lab').from_notebook_node(
         nb, resources={'metadata': {'name': 'COVID-19 case study: the notebook'}})
+    # require.js is only for widgets and JavaScript outputs, which this notebook has none of;
+    # it was loaded from a CDN in <head>, so the page waited for it before showing anything
+    html = re.sub(r'<script src="[^"]*/require(?:\.min)?\.js"></script>\s*', '', html)
+    if not uses_math(nb):
+        html = re.sub(r'<script src="[^"]*mathjax[^"]*">\s*</script>\s*', '', html, flags=re.I)
+        html = re.sub(r'<script type="text/x-mathjax-config">.*?</script>\s*', '', html, flags=re.S)
+    if not any('```mermaid' in cell.source for cell in nb.cells if cell.cell_type == 'markdown'):
+        # the loader for Mermaid diagrams, which this notebook has none of
+        html = re.sub(r'<script type="module">\s*document\.addEventListener\("DOMContentLoaded", async \(\) => \{\s*'
+                      r'const diagrams = document\.querySelectorAll\("\.jp-Mermaid.*?</script>\s*', '', html, flags=re.S)
+    html = re.sub(r'src="data:image/png;base64,([A-Za-z0-9+/=]+)"', lighter_image, html)
     html = re.sub(r'(<body[^>]*>)', lambda m: m[1] + BACK_BAR, html, count=1)
     NOTEBOOK_HTML.write_text(html, encoding='utf-8')
     print(f'{NOTEBOOK_HTML.relative_to(ROOT)}  {NOTEBOOK_HTML.stat().st_size / 1e6:.1f} MB')
 
 
 if __name__ == '__main__':
+    build_chart_data()
     build_images()
     build_report_thumbnails()
-    build_charts()
     build_notebook_page()
