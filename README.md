@@ -1,6 +1,6 @@
 # COVID-19 Cases, Deaths & Vaccination: a global data analysis case study
 
-A learning project that analyses the Our World in Data COVID-19 dataset for every country from January 2020 to December 2023, cross-checked against Johns Hopkins CSSE. It answers six research questions on regional waves, vaccination, lockdown stringency, age and wealth, testing, and hospital burden.
+A learning project that analyses the Our World in Data COVID-19 dataset for every country from January 2020 to December 2023, cross-checked against Johns Hopkins CSSE. It answers six research questions on regional waves, vaccination, lockdown stringency, age and wealth, testing, and hospital burden. [Educational only]
 
 By Kurt Russel ([@Kortzyy](https://github.com/Kortzyy)).
 
