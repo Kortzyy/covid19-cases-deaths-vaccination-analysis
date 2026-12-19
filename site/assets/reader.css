@@ -107,6 +107,7 @@ body.rd-page { display: block; margin: 0; padding: 0; background: var(--bg); col
 /* ---------- the report ---------- */
 .report-page .rd-head h1 + p { margin: 14px 0 0; color: var(--ink-2); font-size: 19px; line-height: 1.45; }
 .report-page .rd-head h1 + p strong { font-weight: 500; }
+.report-page .rd-head p.byline { margin: 8px 0 0; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
 /* the title block's Data, Scope, Method and Date: a row of four */
 .report-page table.meta { display: block; width: 100%; margin: 28px 0 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--line); box-shadow: var(--shadow-sm); }
 .report-page table.meta thead { display: none; }

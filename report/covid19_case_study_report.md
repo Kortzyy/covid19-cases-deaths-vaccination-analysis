@@ -2,6 +2,8 @@
 
 **A data analysis case study**
 
+By: Kurt Russel
+
 | | |
 |---|---|
 | **Data** | Our World in Data COVID-19 dataset (final release, August 2024), cross-checked against Johns Hopkins University CSSE |

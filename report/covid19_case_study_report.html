@@ -19,6 +19,7 @@ body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neu
        color: var(--ink); line-height: 1.55; max-width: 50rem; margin: 2.5rem auto 4rem; padding: 0 1.5rem; }
 h1 { font-size: 2.05rem; line-height: 1.2; margin: 0 0 .35rem; }
 h1 + p { font-size: 1.15rem; color: var(--ink2); margin-top: 0; }
+p.byline { margin: -.6rem 0 0; color: var(--ink2); font-size: 1rem; }
 h2 { font-size: 1.45rem; margin: 2.6rem 0 .8rem; padding-top: .9rem; border-top: 2px solid var(--ink); }
 h3 { font-size: 1.12rem; margin: 2rem 0 .5rem; }
 p, li { font-size: 1rem; }
@@ -166,6 +167,7 @@ body.rd-page { display: block; margin: 0; padding: 0; background: var(--bg); col
 /* ---------- the report ---------- */
 .report-page .rd-head h1 + p { margin: 14px 0 0; color: var(--ink-2); font-size: 19px; line-height: 1.45; }
 .report-page .rd-head h1 + p strong { font-weight: 500; }
+.report-page .rd-head p.byline { margin: 8px 0 0; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
 /* the title block's Data, Scope, Method and Date: a row of four */
 .report-page table.meta { display: block; width: 100%; margin: 28px 0 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--line); box-shadow: var(--shadow-sm); }
 .report-page table.meta thead { display: none; }
@@ -361,6 +363,7 @@ body.rd-page { display: block; margin: 0; padding: 0; background: var(--bg); col
 <p class="rd-eyebrow"><svg class="rd-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8zm0 0V8h4.5M9 12.5h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>Case study report</p>
 <h1 id="covid-19-cases-deaths-and-vaccination-worldwide-20202023">COVID-19 Cases, Deaths and Vaccination Worldwide, 2020–2023</h1>
 <p><strong>A data analysis case study</strong></p>
+<p class="byline">By: Kurt Russel</p>
 <table class="meta">
 <thead>
 <tr>

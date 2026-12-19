@@ -33,6 +33,7 @@ body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neu
        color: var(--ink); line-height: 1.55; max-width: 50rem; margin: 2.5rem auto 4rem; padding: 0 1.5rem; }
 h1 { font-size: 2.05rem; line-height: 1.2; margin: 0 0 .35rem; }
 h1 + p { font-size: 1.15rem; color: var(--ink2); margin-top: 0; }
+p.byline { margin: -.6rem 0 0; color: var(--ink2); font-size: 1rem; }
 h2 { font-size: 1.45rem; margin: 2.6rem 0 .8rem; padding-top: .9rem; border-top: 2px solid var(--ink); }
 h3 { font-size: 1.12rem; margin: 2rem 0 .5rem; }
 p, li { font-size: 1rem; }
@@ -152,6 +153,7 @@ def build_html():
     fig = re.compile(r'<p><img alt="([^"]*)" src="([^"]+)"\s*/?>\s*(?:</p>\s*<p>)?<em>(.*?)</em></p>', re.S)
     body, n_fig = fig.subn(lambda m: f'<figure><img alt="{m[1]}" src="{embed(m[2])}"><figcaption>{m[3]}</figcaption></figure>', body)
     body = body.replace('<table>', '<table class="meta">', 1)                       # the title block's key-value table
+    body = body.replace('<p>By: ', '<p class="byline">By: ', 1)                     # the author line under the subtitle
     body = re.sub(r'<h2 id="([^"]+)">', lambda m: f'<h2 id="{m[1]}"' + (' class="newpage">' if m[1] in NEW_PAGE else '>'), body)
     # contents box after the title block, linking every numbered section
     heads = re.findall(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', body)
