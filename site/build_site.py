@@ -226,30 +226,69 @@ def build_report_thumbnails():
 
 # ---------- the notebook as a web page ----------
 
-# a slim bar at the top of the notebook page, in the site's style, leading back to the home page
-# (the negative margin cancels the page's 8 px margin and 10 px padding, so the bar runs edge to edge)
-BACK_BAR = """<style>
-@font-face { font-family: "Geist"; src: url(fonts/geist-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-.site-bar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 12px 20px;
-  margin: -18px -18px 24px; padding: 10px clamp(14px, 3vw, 28px); background: rgba(255, 255, 255, .92);
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid #e6e6e1; color: #14161b;
-  font: 500 14px/1.4 Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.site-bar a { color: inherit; text-decoration: none; }
-.site-bar .sb-back { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
-.site-bar .sb-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #14161b; }
-.site-bar .sb-note { color: #61646d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.site-bar .sb-dl { margin-left: auto; display: inline-flex; align-items: center; height: 34px; padding: 0 14px;
-  border: 1px solid #d6d6d0; border-radius: 999px; background: #fff; white-space: nowrap; }
-.site-bar .sb-dl:hover { border-color: #14161b; }
-.site-bar a:focus-visible { outline: 2px solid #1b64be; outline-offset: 3px; border-radius: 8px; }
-@media (max-width: 640px) { .site-bar .sb-note { display: none; } }
-</style>
-<div class="site-bar">
-<a class="sb-back" href="../index.html"><span class="sb-mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span>&larr; COVID-19 Case Study</a>
-<span class="sb-note">The notebook: every step of the analysis, with its code and output</span>
-<a class="sb-dl" href="../covid19_case_study.ipynb" download>Download .ipynb</a>
-</div>
-"""
+# The page around the notebook, shared with the report: a bar with the back button, the report and the .ipynb;
+# the notebook's title cell as the title block; the steps' contents beside the cells; a footer. The styles and
+# the script are site/assets/reader.css and reader.js.
+ICONS = {
+    'back': '<path d="M19 12H5m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    'list': '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    'doc': '<path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8zm0 0V8h4.5M9 12.5h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>',
+    'down': '<path d="M12 4v11.5m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    'code': '<path d="m8.5 8-4 4 4 4m7-8 4 4-4 4m-2-10-3 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    'up': '<path d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    'chevron': '<path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+}
+REPO = 'https://github.com/Kortzyy/covid19-cases-deaths-vaccination-analysis'
+FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' "
+           "fill='%2314161b'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2'%3E%3Ccircle cx='16' cy='16' r='9'/%3E%3Cellipse "
+           "cx='16' cy='16' rx='4' ry='9'/%3E%3Cpath d='M7 16h18'/%3E%3C/g%3E%3C/svg%3E")
+PAGE_HEAD = (f'<meta name="theme-color" content="#fafaf8">\n<link rel="icon" href="{FAVICON}">\n'
+             '<link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
+             '<link rel="preload" href="fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
+             '<link rel="stylesheet" href="assets/reader.css">\n'
+             "<script>document.documentElement.className += ' js';</script>\n")
+
+
+def icon(name):
+    return f'<svg class="rd-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{ICONS[name]}</svg>'
+
+
+def page_layout(cells):
+    """Wrap the notebook's cells (the inside of nbconvert's <main>) in the reading page."""
+    # the notebook's title and the line under it become the title block; the rest of their cell stays
+    second_cell = cells.find('<div class="jp-Cell ', cells.find('<div class="jp-Cell ') + 1)
+    title = re.search(r'<h1 id="[^"]*">.*?</h1>\s*(?:<p>.*?</p>)?', cells, re.S)
+    if title and (second_cell < 0 or title.start() < second_cell):
+        cells = cells[:title.start()] + cells[title.end():]
+        title = f'<div class="jp-RenderedHTMLCommon jp-RenderedMarkdown">\n{title[0]}\n</div>\n'
+    else:
+        title = ''
+    steps = re.findall(r'<h2 id="([^"]+)">(.*?)<a class="anchor-link"', cells)
+    bar = ('<a class="rd-skip" href="#notebook-main">Skip to the notebook</a>\n'
+           '<header class="rd-bar">\n<div class="rd-container rd-bar-inner">\n'
+           f'<a class="rd-back" href="../index.html">{icon("back")}<span>Back<span class="rd-long"> to the case study</span></span></a>\n'
+           '<div class="rd-where"><strong>The notebook</strong><span>Every step of the analysis, with its code and output</span></div>\n'
+           '<nav class="rd-actions" aria-label="Notebook">'
+           f'<a class="rd-link rd-toc-jump" href="#contents">{icon("list")}<span class="rd-label">Contents</span></a>'
+           f'<a class="rd-link" href="../report/covid19_case_study_report.html">{icon("doc")}<span class="rd-label">Report</span></a>'
+           f'<a class="rd-btn" href="../covid19_case_study.ipynb" download>{icon("down")}<span><span class="rd-long">Download </span>.ipynb</span></a>'
+           '</nav>\n</div>\n<div class="rd-progress" aria-hidden="true"><span></span></div>\n</header>\n')
+    head = (f'<div class="rd-head" id="top">\n<div class="rd-container">\n<p class="rd-eyebrow">{icon("code")}The notebook</p>\n'
+            f'{title}</div>\n</div>\n')
+    toc = ('<div class="rd-toc" id="contents">\n'
+           f'<button class="rd-toc-toggle" type="button" aria-expanded="false" aria-controls="toc-list">Contents{icon("chevron")}</button>\n'
+           '<nav aria-label="Contents"><p class="rd-toc-label">Contents</p><ul id="toc-list">'
+           + ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in steps) + '</ul></nav>\n'
+           f'<p class="rd-toc-extra"><a href="#top">{icon("up")}Back to top</a></p>\n</div>\n')
+    footer = ('<footer class="rd-footer">\n<div class="rd-container rd-footer-inner">\n'
+              '<p>© 2026 Kurt Russel. Data: Our World in Data and Johns Hopkins University CSSE (CC BY 4.0). '
+              'Fonts: Geist and Instrument Serif (SIL Open Font License).</p>\n'
+              '<nav aria-label="Footer"><a href="#top">Back to top</a><a href="../index.html">The case study</a>'
+              '<a href="../report/covid19_case_study_report.html">The report</a>'
+              f'<a href="../covid19_case_study.ipynb" download>The .ipynb</a><a href="{REPO}">GitHub</a></nav>\n'
+              '</div>\n</footer>\n<script src="assets/reader.js"></script>\n')
+    return bar, (f'{head}<div class="rd-container rd-layout">\n{toc}<main class="rd-main" id="notebook-main">\n'
+                 f'{cells.strip()}\n</main>\n</div>\n{footer}')
 
 
 def uses_math(nb):
@@ -284,7 +323,12 @@ def build_notebook_page():
         html = re.sub(r'<script type="module">\s*document\.addEventListener\("DOMContentLoaded", async \(\) => \{\s*'
                       r'const diagrams = document\.querySelectorAll\("\.jp-Mermaid.*?</script>\s*', '', html, flags=re.S)
     html = re.sub(r'src="data:image/png;base64,([A-Za-z0-9+/=]+)"', lighter_image, html)
-    html = re.sub(r'(<body[^>]*>)', lambda m: m[1] + BACK_BAR, html, count=1)
+    # the reading page around the cells, as for the report
+    start, end = html.index('<main>'), html.rindex('</main>')
+    bar, page = page_layout(html[start + len('<main>'):end])
+    html = html[:start] + page + html[end + len('</main>'):].lstrip('\n')
+    html = html.replace('</head>', PAGE_HEAD + '</head>', 1)
+    html = re.sub(r'<body class="jp-Notebook"([^>]*)>', lambda m: f'<body class="jp-Notebook rd-page nb-page"{m[1]}>\n' + bar, html, count=1)
     NOTEBOOK_HTML.write_text(html, encoding='utf-8')
     print(f'{NOTEBOOK_HTML.relative_to(ROOT)}  {NOTEBOOK_HTML.stat().st_size / 1e6:.1f} MB')
 
