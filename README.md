@@ -46,4 +46,5 @@ The repository doubles as a static website, live at <https://covid19-cases-death
 
 * Our World in Data, *Coronavirus Pandemic (COVID-19)*: <https://github.com/owid/covid-19-data>
 * Johns Hopkins University CSSE COVID-19 data: <https://github.com/CSSEGISandData/COVID-19>
+* Oxford COVID-19 Government Response Tracker (the stringency index, as included in the Our World in Data file): <https://github.com/OxCGRT/covid-policy-dataset>
 * Natural Earth admin-0 boundaries: <https://www.naturalearthdata.com/>

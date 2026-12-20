@@ -281,8 +281,7 @@ def page_layout(cells):
            + ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in steps) + '</ul></nav>\n'
            f'<p class="rd-toc-extra"><a href="#top">{icon("up")}Back to top</a></p>\n</div>\n')
     footer = ('<footer class="rd-footer">\n<div class="rd-container rd-footer-inner">\n'
-              '<p>© 2026 Kurt Russel. Data: Our World in Data and Johns Hopkins University CSSE (CC BY 4.0). '
-              'Fonts: Geist and Instrument Serif (SIL Open Font License).</p>\n'
+              '<p>© 2026 Kurt Russel. Data: Our World in Data (cases and deaths from the WHO; lockdown stringency from the Oxford COVID-19 Government Response Tracker) and Johns Hopkins University CSSE, under CC BY 4.0; country boundaries from Natural Earth (public domain). Charts drawn with Matplotlib, Seaborn and Plotly (MIT). Fonts: Geist, Geist Mono and Instrument Serif (SIL Open Font License).</p>\n'
               '<nav aria-label="Footer"><a href="#top">Back to top</a><a href="../index.html">The case study</a>'
               '<a href="../report/covid19_case_study_report.html">The report</a>'
               f'<a href="../covid19_case_study.ipynb" download>The .ipynb</a><a href="{REPO}">GitHub</a></nav>\n'

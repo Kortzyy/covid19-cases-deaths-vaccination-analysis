@@ -138,8 +138,7 @@ def screen_parts():
     toggle = f'<button class="rd-toc-toggle" type="button" aria-expanded="false" aria-controls="toc-list">Contents{icon("chevron")}</button>\n'
     to_top = f'<p class="rd-toc-extra"><a href="#top">{icon("up")}Back to top</a></p>\n'
     footer = ('<footer class="rd-footer">\n<div class="rd-container rd-footer-inner">\n'
-              '<p>© 2026 Kurt Russel. Data: Our World in Data and Johns Hopkins University CSSE (CC BY 4.0). '
-              'Fonts: Geist and Instrument Serif (SIL Open Font License).</p>\n'
+              '<p>© 2026 Kurt Russel. Data: Our World in Data (cases and deaths from the WHO; lockdown stringency from the Oxford COVID-19 Government Response Tracker) and Johns Hopkins University CSSE, under CC BY 4.0; country boundaries from Natural Earth (public domain). Charts drawn with Matplotlib, Seaborn and Plotly (MIT). Fonts: Geist, Geist Mono and Instrument Serif (SIL Open Font License).</p>\n'
               '<nav aria-label="Footer"><a href="#top">Back to top</a><a href="../index.html">The case study</a>'
               f'<a href="../site/notebook.html">The notebook</a><a href="{PDF.name}">The PDF</a><a href="{REPO}">GitHub</a></nav>\n'
               '</div>\n</footer>\n')
