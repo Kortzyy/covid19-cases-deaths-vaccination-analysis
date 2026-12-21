@@ -10,8 +10,6 @@ By Kurt Russel ([@Kortzyy](https://github.com/Kortzyy)).
 
 **Read the results:** [the report online](https://covid19-cases-deaths-vaccination-an.vercel.app/report/covid19_case_study_report.html) ([PDF](https://covid19-cases-deaths-vaccination-an.vercel.app/report/covid19_case_study_report.pdf)), or [`report/covid19_case_study_report.md`](report/covid19_case_study_report.md) here on GitHub.
 
-**Setting it up on your own computer?** Follow [`HOW_TO_APPLY.md`](HOW_TO_APPLY.md).
-
 ## Contents
 
 | Path | What it is |
@@ -38,7 +36,7 @@ python site/build_site.py                                                      #
 
 ## Website
 
-The repository doubles as a static website, live at <https://covid19-cases-deaths-vaccination-an.vercel.app>. `index.html` is the home page, and Vercel (or any static host) can serve the folder as it is, with no build step. Step 8 of [`HOW_TO_APPLY.md`](HOW_TO_APPLY.md#step-8-put-it-online-with-vercel) shows how to put it online.
+The repository doubles as a static website, live at <https://covid19-cases-deaths-vaccination-an.vercel.app>. `index.html` is the home page, and Vercel (or any static host) can serve the folder as it is, with no build step.
 
 * The three interactive charts (deaths map, vaccination map, country explorer) are drawn on the page by `site/assets/charts.js` from small data files in `site/data/`, which `site/build_site.py` makes from the notebook's charts in `outputs/html/` and the tables in `data/clean/`.
 * Plotly is served from the site itself (`site/assets/vendor/`, the `plotly.js-geo-dist-min` 4.1.1 bundle, MIT licence), so the site loads nothing from other websites.
