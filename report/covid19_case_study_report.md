@@ -87,6 +87,7 @@ The raw file has 429,435 rows. Cleaning followed seven steps:
 **Backlog repair.** Some countries paused reporting and then filed several weeks of deaths at once. China's 47,687 deaths in the week of 5 February 2023 is the largest example. Where a large value followed a run of up to eight zero weeks, it was spread evenly back over those weeks. This moved 0.73% of deaths and 0.05% of cases to earlier weeks and left every total unchanged. Lumps that followed small non-zero weeks were left alone; the largest is India's 1,254 deaths in the week of 22 October 2023, when it usually reported one to three a week.
 
 **Validation.**
+
 * The cleaned countries add up to OWID's own World totals within 0.06% (773.9 million cases and 7.02 million deaths by the end of 2023).
 * Against Johns Hopkins (data to March 2023), world deaths agree within 0.3%, and 179 of the 195 matched countries are within ±5%. World cases differ by 13.7%, mostly because the two sources counted China's 2022–23 wave differently.
 

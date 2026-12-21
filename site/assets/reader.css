@@ -84,7 +84,7 @@ body.rd-page { display: block; margin: 0; padding: 0; background: var(--bg); col
 .rd-layout { display: grid; grid-template-columns: var(--toc-w) minmax(0, 1fr); gap: var(--gap); align-items: start; padding-bottom: 72px; }
 .rd-toc { position: sticky; top: calc(var(--bar) + 24px); max-height: calc(100vh - var(--bar) - 48px); overflow: auto; overscroll-behavior: contain; }
 .rd-toc-toggle { display: none; }
-.rd-toc-label, .rd-toc h4 { margin: 0 0 10px; color: var(--ink-3); font: 600 11.5px/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.rd-toc-label { margin: 0 0 10px; color: var(--ink-3); font: 600 11.5px/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
 .rd-toc ul { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--line); }
 .rd-toc li { margin: 0; }
 .rd-toc li a { display: block; margin-left: -1px; padding: 6px 10px 6px 14px; border-left: 2px solid transparent; color: var(--ink-2); font-size: 14px; line-height: 1.4; text-decoration: none; transition: color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out); }
@@ -228,7 +228,7 @@ body.rd-page { display: block; margin: 0; padding: 0; background: var(--bg); col
 @media (max-width: 1080px) {
   .rd-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .rd-toc { position: static; max-height: none; margin: 0 0 32px; overflow: visible; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); }
-  .rd-toc-label, .rd-toc h4 { margin: 0; padding: 14px 16px 4px; }
+  .rd-toc-label { margin: 0; padding: 14px 16px 4px; }
   .rd-toc ul { padding: 4px 0 8px; border-left: 0; columns: 2; column-gap: 0; }
   .rd-toc li { break-inside: avoid; }
   .rd-toc li a { display: flex; align-items: center; min-height: 44px; margin: 0; padding: 8px 16px; border-left: 0; }
@@ -239,7 +239,7 @@ body.rd-page { display: block; margin: 0; padding: 0; background: var(--bg); col
   .js .rd-toc-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 0 16px; border: 0; border-radius: var(--radius); background: none; color: var(--ink); font: 600 15px/1.2 var(--sans); cursor: pointer; }
   .js .rd-toc-toggle .rd-i { transition: transform var(--dur-hover) var(--ease-out); }
   .js .rd-toc-toggle[aria-expanded="true"] .rd-i { transform: rotate(180deg); }
-  .js .rd-toc-label, .js .rd-toc h4 { display: none; }
+  .js .rd-toc-label { display: none; }
   .js .rd-toc:not(.is-open) ul, .js .rd-toc:not(.is-open) .rd-toc-extra { display: none; }
   .js .rd-toc.is-open ul { border-top: 1px solid var(--line); }
   .rd-toc-jump { display: inline-flex; }

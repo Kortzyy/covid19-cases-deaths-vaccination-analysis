@@ -54,7 +54,7 @@ figure { margin: 1.6rem 0 1.8rem; }
 figure img { width: 100%; height: auto; display: block; }
 figcaption { font-size: .86rem; color: var(--ink2); margin-top: .5rem; line-height: 1.45; }
 nav.contents { border: 1px solid var(--rule); border-radius: 6px; padding: .8rem 1.2rem; margin: 1.4rem 0 0; }
-nav.contents h4 { margin: 0 0 .4rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink2); }
+nav.contents .rd-toc-label { margin: 0 0 .4rem; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink2); }
 nav.contents ul { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 2rem; }
 nav.contents li { font-size: .92rem; margin: .15rem 0; }
 }
@@ -138,7 +138,7 @@ def screen_parts():
     toggle = f'<button class="rd-toc-toggle" type="button" aria-expanded="false" aria-controls="toc-list">Contents{icon("chevron")}</button>\n'
     to_top = f'<p class="rd-toc-extra"><a href="#top">{icon("up")}Back to top</a></p>\n'
     footer = ('<footer class="rd-footer">\n<div class="rd-container rd-footer-inner">\n'
-              '<p>© 2026 Kurt Russel. Data: Our World in Data (cases and deaths from the WHO; lockdown stringency from the Oxford COVID-19 Government Response Tracker) and Johns Hopkins University CSSE, under CC BY 4.0; country boundaries from Natural Earth (public domain). Charts drawn with Matplotlib, Seaborn and Plotly (MIT). Fonts: Geist, Geist Mono and Instrument Serif (SIL Open Font License).</p>\n'
+              '<p>© 2026 Kurt Russel. Data: Our World in Data (cases and deaths from the WHO; lockdown stringency from the Oxford COVID-19 Government Response Tracker) and Johns Hopkins University CSSE, under CC BY 4.0; country boundaries from Natural Earth (public domain). Charts drawn with Matplotlib (Matplotlib License), Seaborn (BSD) and Plotly (MIT). Fonts: Geist, Geist Mono and Instrument Serif (SIL Open Font License).</p>\n'
               '<nav aria-label="Footer"><a href="#top">Back to top</a><a href="../index.html">The case study</a>'
               f'<a href="../site/notebook.html">The notebook</a><a href="{PDF.name}">The PDF</a><a href="{REPO}">GitHub</a></nav>\n'
               '</div>\n</footer>\n')
@@ -156,7 +156,7 @@ def build_html():
     body = re.sub(r'<h2 id="([^"]+)">', lambda m: f'<h2 id="{m[1]}"' + (' class="newpage">' if m[1] in NEW_PAGE else '>'), body)
     # contents box after the title block, linking every numbered section
     heads = re.findall(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', body)
-    toc = ('<nav class="contents" aria-label="Contents"><h4>Contents</h4><ul id="toc-list">'
+    toc = ('<nav class="contents" aria-label="Contents"><p class="rd-toc-label">Contents</p><ul id="toc-list">'
            + ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in heads) + '</ul></nav>')
     body = body.replace('<figure>', '<figure class="wide">', 1)                     # the six-panel summary figure gets more room on screen
     body = body.replace('<hr />', toc, 1) if '<hr />' in body else body.replace('<hr>', toc, 1)

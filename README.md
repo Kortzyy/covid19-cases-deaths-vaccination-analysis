@@ -1,5 +1,7 @@
 # COVID-19 Cases, Deaths & Vaccination: a global data analysis case study
 
+[![Home page of the COVID-19 case study website: the title “COVID-19 around the world: what shaped the toll?” over a dotted world map, above totals of 774 million cases and 7.0 million deaths](site/img/covid19-case-study.webp)](https://covid19-cases-deaths-vaccination-an.vercel.app)
+
 A learning project that analyses the Our World in Data COVID-19 dataset for every country from January 2020 to December 2023, cross-checked against Johns Hopkins CSSE. It answers six research questions on regional waves, vaccination, lockdown stringency, age and wealth, testing, and hospital burden. [Educational only]
 
 By Kurt Russel ([@Kortzyy](https://github.com/Kortzyy)).
@@ -36,7 +38,7 @@ python site/build_site.py                                                      #
 
 ## Website
 
-The repository doubles as a static website, live at <https://covid19-cases-deaths-vaccination-an.vercel.app>. `index.html` is the home page, and Vercel (or any static host) can serve the folder as it is, with no build step. Step 10 of [`HOW_TO_APPLY.md`](HOW_TO_APPLY.md) shows how to put it online.
+The repository doubles as a static website, live at <https://covid19-cases-deaths-vaccination-an.vercel.app>. `index.html` is the home page, and Vercel (or any static host) can serve the folder as it is, with no build step. Step 8 of [`HOW_TO_APPLY.md`](HOW_TO_APPLY.md#step-8-put-it-online-with-vercel) shows how to put it online.
 
 * The three interactive charts (deaths map, vaccination map, country explorer) are drawn on the page by `site/assets/charts.js` from small data files in `site/data/`, which `site/build_site.py` makes from the notebook's charts in `outputs/html/` and the tables in `data/clean/`.
 * Plotly is served from the site itself (`site/assets/vendor/`, the `plotly.js-geo-dist-min` 4.1.1 bundle, MIT licence), so the site loads nothing from other websites.
