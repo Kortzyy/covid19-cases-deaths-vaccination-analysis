@@ -191,6 +191,13 @@
                   "Value": "0D"
                 }
               }
+            },
+            "end": {
+              "expr": {
+                "Literal": {
+                  "Value": "1.3D"
+                }
+              }
             }
           }
         }

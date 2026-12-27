@@ -210,6 +210,27 @@ table 'Key Measures'
 		displayFolder: Text and colours
 		lineageTag: ff858f4b-5aa4-5d30-958b-a0274d07707b
 
+	/// Where the value axis ends in the chart of continents. It is longer than the longest bar, so that the bar's number fits beside it.
+	measure 'Continent axis end' = MAXX ( VALUES ( Country[Continent] ), [Deaths per million] ) * 1.25
+		formatString: #,0
+		isHidden
+		displayFolder: Chart settings
+		lineageTag: a47421f4-59f8-5b14-a48d-52e60103dc64
+
+	/// Where the value axis ends in the ranking of countries. It is longer than the longest bar, so that the bar's number fits beside it.
+	measure 'Country axis end' =
+			MAXX (
+			    CALCULATETABLE (
+			        VALUES ( Country[Country] ),
+			        KEEPFILTERS ( Country[In main comparison] = "Yes" )
+			    ),
+			    [Deaths per million]
+			) * 1.35
+		formatString: #,0
+		isHidden
+		displayFolder: Chart settings
+		lineageTag: 38dc854b-25b2-5184-9cb8-84e763c8a171
+
 	/// Not used. Power BI needs one column in every table.
 	column Placeholder
 		dataType: string

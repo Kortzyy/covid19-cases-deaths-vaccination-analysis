@@ -2,6 +2,13 @@
 
 [![Home page of the COVID-19 case study website: the title “COVID-19 around the world: what shaped the toll?” over a dotted world map, above totals of 774 million cases and 7.0 million deaths](site/img/covid19-case-study.webp)](https://covid19-cases-deaths-vaccination-an.vercel.app)
 
+<p align="center">
+  <a href="powerbi/screenshots/overview.png"><img src="powerbi/screenshots/overview.png" width="49%" alt="Overview page of the Power BI report: key numbers, weekly deaths and cases, and each continent’s death rate and vaccination"></a>
+  <a href="powerbi/screenshots/countries.png"><img src="powerbi/screenshots/countries.png" width="49%" alt="Countries page of the Power BI report: a world map and a ranking of deaths per million people"></a>
+</p>
+
+*Overview and Countries pages of the [Power BI report](#power-bi-report). Click a picture to enlarge it.*
+
 A learning project that analyses the Our World in Data COVID-19 dataset for every country from January 2020 to December 2023, cross-checked against Johns Hopkins CSSE. It answers six research questions on regional waves, vaccination, lockdown stringency, age and wealth, testing, and hospital burden. [Educational only]
 
 By Kurt Russel ([@Kortzyy](https://github.com/Kortzyy)).
