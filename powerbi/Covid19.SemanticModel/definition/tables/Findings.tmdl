@@ -1,0 +1,95 @@
+/// The study's six questions and answers, from outputs/tables/08_insights_scorecard.csv.
+table Findings
+	lineageTag: 0c5252e8-626d-5e03-8b2a-593f036f89f6
+
+	/// Sorts Question.
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1d4726f8-17ff-5216-9d85-0fe3ddcb5dd5
+		summarizeBy: none
+		sourceColumn: Order
+
+		annotation SummarizationSetBy = User
+
+	/// Research question.
+	column Question
+		dataType: string
+		lineageTag: baa8980f-8ebb-5b21-9043-2003e7579260
+		summarizeBy: none
+		sourceColumn: Question
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = User
+
+	/// Short answer from the study.
+	column Answer
+		dataType: string
+		lineageTag: 1d52accc-1830-5d42-95ab-5e5853d10bca
+		summarizeBy: none
+		sourceColumn: Answer
+
+		annotation SummarizationSetBy = User
+
+	/// Statistics behind the answer.
+	column 'Key evidence'
+		dataType: string
+		lineageTag: e786bfc7-75e1-59e9-9347-1dfdb1f5549a
+		summarizeBy: none
+		sourceColumn: Key evidence
+
+		annotation SummarizationSetBy = User
+
+	/// How strong the evidence is.
+	column Confidence
+		dataType: string
+		lineageTag: 14f42501-cc03-5f4c-8254-75b8ff8e7377
+		summarizeBy: none
+		sourceColumn: Confidence
+
+		annotation SummarizationSetBy = User
+
+	/// The most important limit of the answer.
+	column 'Main caveat'
+		dataType: string
+		lineageTag: 58887c6a-140e-532b-a978-8537d155be4a
+		summarizeBy: none
+		sourceColumn: Main caveat
+
+		annotation SummarizationSetBy = User
+
+	partition Findings = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        Web.Contents(DataRoot & "outputs/tables/08_insights_scorecard.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Order = Table.AddIndexColumn(Headers, "Order", 1, 1, Int64.Type),
+				    Typed = Table.TransformColumnTypes(
+				        Order,
+				        {
+				            {"question", type text},
+				            {"answer", type text},
+				            {"key evidence", type text},
+				            {"confidence", type text},
+				            {"main caveat", type text}
+				        }
+				    ),
+				    Renamed = Table.RenameColumns(
+				        Typed,
+				        {
+				            {"question", "Question"},
+				            {"answer", "Answer"},
+				            {"key evidence", "Key evidence"},
+				            {"confidence", "Confidence"},
+				            {"main caveat", "Main caveat"}
+				        }
+				    )
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table

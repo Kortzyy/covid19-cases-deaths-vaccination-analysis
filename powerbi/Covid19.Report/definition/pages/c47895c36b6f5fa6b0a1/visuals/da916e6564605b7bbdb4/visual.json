@@ -1,0 +1,203 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "da916e6564605b7bbdb4",
+  "position": {
+    "x": 40,
+    "y": 528,
+    "z": 7000,
+    "height": 28,
+    "width": 744,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#b6d5f8"
+                    }
+                  },
+                  {
+                    "value": "Under 100     ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#464953"
+                    }
+                  },
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#84b9f3"
+                    }
+                  },
+                  {
+                    "value": "100 to 299     ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#464953"
+                    }
+                  },
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#519ced"
+                    }
+                  },
+                  {
+                    "value": "300 to 999     ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#464953"
+                    }
+                  },
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#257de0"
+                    }
+                  },
+                  {
+                    "value": "1,000 to 1,999     ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#464953"
+                    }
+                  },
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1b64be"
+                    }
+                  },
+                  {
+                    "value": "2,000 to 3,499     ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#464953"
+                    }
+                  },
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#0f4a96"
+                    }
+                  },
+                  {
+                    "value": "3,500 and over     ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#464953"
+                    }
+                  },
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#d4d4ce"
+                    }
+                  },
+                  {
+                    "value": "No data     ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#464953"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Colour key for the map, from light to dark blue: under 100, 100 to 299, 300 to 999, 1,000 to 1,999, 2,000 to 3,499, 3,500 and over deaths per million. Grey means no data.'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

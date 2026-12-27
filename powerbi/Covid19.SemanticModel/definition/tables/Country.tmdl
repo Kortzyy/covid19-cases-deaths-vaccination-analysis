@@ -1,0 +1,235 @@
+/// One row per country or territory, from data/clean/covid_country_summary.csv.
+table Country
+	lineageTag: 8d78bd10-d6a3-51fa-b85f-89f81e979d64
+
+	/// Country or territory name used by Our World in Data.
+	column Country
+		dataType: string
+		lineageTag: 61355030-21a7-5409-ad3e-259dc88b3d65
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = User
+
+	/// Country code. Links to Weekly.
+	column 'ISO code'
+		dataType: string
+		isHidden
+		lineageTag: 954cd9e6-3f70-5e49-93c7-82f6e3649c27
+		summarizeBy: none
+		sourceColumn: ISO code
+
+		annotation SummarizationSetBy = User
+
+	/// Continent used by Our World in Data.
+	column Continent
+		dataType: string
+		lineageTag: a870d8d9-c7ef-503e-bca4-aadbf863010b
+		dataCategory: Continent
+		summarizeBy: none
+		sourceColumn: Continent
+
+		annotation SummarizationSetBy = User
+
+	/// Number of people.
+	column Population
+		dataType: int64
+		formatString: #,0
+		lineageTag: a3f81570-6684-5d11-80e3-dc203d4ee3e4
+		summarizeBy: none
+		sourceColumn: Population
+
+		annotation SummarizationSetBy = User
+
+	/// Population that Our World in Data used for its per-million rates. It differs slightly from Population.
+	column 'Population used for rates'
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: eea288b7-502c-5434-a850-f53c4cb06813
+		summarizeBy: none
+		sourceColumn: Population used for rates
+
+		annotation SummarizationSetBy = User
+
+	/// Median age of the population, in years.
+	column 'Median age'
+		dataType: double
+		formatString: 0.0
+		lineageTag: f0293364-a4da-54fd-8985-3c8b55c02fae
+		summarizeBy: none
+		sourceColumn: Median age
+
+		annotation SummarizationSetBy = User
+
+	/// Median age in three groups.
+	column 'Median age group'
+		dataType: string
+		lineageTag: 1ea77afc-ec5f-5c25-8cd7-4bc1ea8a5668
+		summarizeBy: none
+		sourceColumn: Median age group
+		sortByColumn: 'Median age group order'
+
+		annotation SummarizationSetBy = User
+
+	/// Sorts Median age group.
+	column 'Median age group order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4eb7ad6c-b808-595c-91a2-7ca70cac1df7
+		summarizeBy: none
+		sourceColumn: Median age group order
+
+		annotation SummarizationSetBy = User
+
+	/// Income per person, in international dollars (World Bank).
+	column 'GDP per capita'
+		dataType: double
+		formatString: #,0
+		lineageTag: 7ddc00de-22f6-5b00-9f46-57bca8739bcb
+		summarizeBy: none
+		sourceColumn: GDP per capita
+
+		annotation SummarizationSetBy = User
+
+	/// Share of people fully vaccinated at the last report on or before 30 June 2022.
+	column 'Fully vaccinated by mid-2022'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 9642946d-dcea-5355-9796-f7ac96de39e5
+		summarizeBy: none
+		sourceColumn: Fully vaccinated by mid-2022
+
+		annotation SummarizationSetBy = User
+
+	/// Confirmed deaths per million people reported after mid-2022, to 31 December 2023.
+	column 'Deaths per million after mid-2022'
+		dataType: double
+		formatString: #,0.0
+		lineageTag: b0a07944-7361-5350-adb4-d3699ebfc623
+		summarizeBy: none
+		sourceColumn: Deaths per million after mid-2022
+
+		annotation SummarizationSetBy = User
+
+	/// No for the two countries that reported no cases at all: North Korea and Turkmenistan.
+	column 'Reports cases'
+		dataType: string
+		lineageTag: 28de9438-d3d7-53b1-b85e-b707c414c81b
+		summarizeBy: none
+		sourceColumn: Reports cases
+
+		annotation SummarizationSetBy = User
+
+	/// Yes for the 194 countries the study compares: they report cases and have at least 100,000 people.
+	column 'In main comparison'
+		dataType: string
+		lineageTag: 4cdecf9c-3f73-5791-957a-554dbb992057
+		summarizeBy: none
+		sourceColumn: In main comparison
+
+		annotation SummarizationSetBy = User
+
+	partition Country = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        Web.Contents(DataRoot & "data/clean/covid_country_summary.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // An empty text is a missing value, not a zero
+				    Missing = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(
+				        Missing,
+				        {
+				            {"location", type text},
+				            {"iso_code", type text},
+				            {"continent", type text},
+				            {"population", type number},
+				            {"median_age", type number},
+				            {"gdp_per_capita", type number},
+				            {"flag_zero_reporting", type text},
+				            {"flag_small_pop", type text},
+				            {"total_cases", type number},
+				            {"cases_pm", type number},
+				            {"vax_full_mid2022", type number},
+				            {"deaths_pm_after_mid2022", type number}
+				        },
+				        "en-US"
+				    ),
+				    // Our World in Data worked out its per-million rates with slightly different population figures
+				    RatePopulation = Table.AddColumn(
+				        Typed,
+				        "Population used for rates",
+				        each if [cases_pm] = null or [cases_pm] = 0 then [population] else [total_cases] / [cases_pm] * 1000000,
+				        type number
+				    ),
+				    VaccinatedShare = Table.AddColumn(
+				        RatePopulation,
+				        "Fully vaccinated by mid-2022",
+				        each [vax_full_mid2022] / 100,
+				        type number
+				    ),
+				    AgeGroup = Table.AddColumn(
+				        VaccinatedShare,
+				        "Median age group",
+				        each
+				            if [median_age] = null then null
+				            else if [median_age] < 25 then "Under 25"
+				            else if [median_age] < 35 then "25 to 34"
+				            else "35 and over",
+				        type text
+				    ),
+				    AgeGroupOrder = Table.AddColumn(
+				        AgeGroup,
+				        "Median age group order",
+				        each
+				            if [median_age] = null then null
+				            else if [median_age] < 25 then 1
+				            else if [median_age] < 35 then 2
+				            else 3,
+				        Int64.Type
+				    ),
+				    ReportsCases = Table.AddColumn(
+				        AgeGroupOrder,
+				        "Reports cases",
+				        each if [flag_zero_reporting] = "True" then "No" else "Yes",
+				        type text
+				    ),
+				    // The study compares the countries that report cases and have at least 100,000 people
+				    MainComparison = Table.AddColumn(
+				        ReportsCases,
+				        "In main comparison",
+				        each if [flag_zero_reporting] = "True" or [flag_small_pop] = "True" then "No" else "Yes",
+				        type text
+				    ),
+				    Renamed = Table.RenameColumns(
+				        MainComparison,
+				        {
+				            {"location", "Country"},
+				            {"iso_code", "ISO code"},
+				            {"continent", "Continent"},
+				            {"population", "Population"},
+				            {"median_age", "Median age"},
+				            {"gdp_per_capita", "GDP per capita"},
+				            {"deaths_pm_after_mid2022", "Deaths per million after mid-2022"}
+				        }
+				    ),
+				    Whole = Table.TransformColumnTypes(Renamed, {{"Population", Int64.Type}}),
+				    Result = Table.SelectColumns(
+				        Whole,
+				        {
+				            "Country", "ISO code", "Continent", "Population", "Population used for rates",
+				            "Median age", "Median age group", "Median age group order", "GDP per capita",
+				            "Fully vaccinated by mid-2022", "Deaths per million after mid-2022",
+				            "Reports cases", "In main comparison"
+				        }
+				    )
+				in
+				    Result
+
+	annotation PBI_ResultType = Table

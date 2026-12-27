@@ -1,0 +1,244 @@
+/// All the measures used in the report.
+table 'Key Measures'
+	lineageTag: 548952fb-80f6-5c14-9772-c72531344e22
+
+	/// Confirmed cases reported in the selected period.
+	measure 'Confirmed cases' =
+			SUM ( Weekly[Cases] )
+		formatString: #,0
+		displayFolder: Totals
+		lineageTag: 627e5449-9cf1-5f07-948a-576e2d62a9c8
+
+	/// Confirmed deaths reported in the selected period.
+	measure 'Confirmed deaths' =
+			SUM ( Weekly[Deaths] )
+		formatString: #,0
+		displayFolder: Totals
+		lineageTag: 1463b50e-a1c8-521a-b8b7-f04198f43283
+
+	/// Number of people in the selected countries.
+	measure 'Total population' =
+			SUM ( Country[Population] )
+		formatString: #,0
+		displayFolder: Totals
+		lineageTag: de646ab9-1b4d-5b9e-8741-5181a3bcdbef
+
+	/// Population behind the per-million rates. One country uses the population that Our World in Data used, so its rate matches the study. Groups add up Population.
+	measure 'Rate population' =
+			IF (
+			    HASONEVALUE ( Country[ISO code] ),
+			    SUM ( Country[Population used for rates] ),
+			    SUM ( Country[Population] )
+			)
+		formatString: #,0
+		isHidden
+		displayFolder: Rates
+		lineageTag: 9dc8abb0-90df-5d1a-8936-8f4777665bf0
+
+	/// Confirmed cases for every million people.
+	measure 'Cases per million' =
+			DIVIDE ( [Confirmed cases], [Rate population] ) * 1000000
+		formatString: #,0
+		displayFolder: Rates
+		lineageTag: e05b8fd5-902d-54a3-a657-8f751795b8a3
+
+	/// Confirmed deaths for every million people.
+	measure 'Deaths per million' =
+			DIVIDE ( [Confirmed deaths], [Rate population] ) * 1000000
+		formatString: #,0.0
+		displayFolder: Rates
+		lineageTag: a17c49d2-43e6-58cf-b781-ceb111e6180a
+
+	/// Confirmed deaths as a share of confirmed cases. It rises when a country tests less and misses mild cases.
+	measure 'Case fatality rate' =
+			DIVIDE ( [Confirmed deaths], [Confirmed cases] )
+		formatString: 0.00%
+		displayFolder: Rates
+		lineageTag: 5ecbff0b-adeb-55bf-b594-4e2c46992bad
+
+	/// People who had completed the initial vaccine doses by the last week of the selected period.
+	measure 'People fully vaccinated' =
+			VAR LastWeek =
+			    MAX ( Weekly[Week ending] )
+			RETURN
+			    CALCULATE (
+			        SUM ( Weekly[People fully vaccinated] ),
+			        Weekly[Week ending] = LastWeek
+			    )
+		formatString: #,0
+		displayFolder: Vaccination
+		lineageTag: 0a834f68-82c2-5feb-a874-6b82cf63c9a9
+
+	/// Share of people who had completed the initial vaccine doses by the last week of the selected period. Countries without vaccination data count in the population only.
+	measure 'Fully vaccinated' =
+			DIVIDE ( [People fully vaccinated], [Total population] )
+		formatString: 0.0%
+		displayFolder: Vaccination
+		lineageTag: 76c88bad-a0d0-5ba6-9bd1-14bf7be08179
+
+	/// Share fully vaccinated by 30 June 2022. For several countries this is the simple average.
+	measure 'Vaccinated by mid-2022' =
+			AVERAGE ( Country[Fully vaccinated by mid-2022] )
+		formatString: 0.0%
+		displayFolder: Vaccination
+		lineageTag: cb0336f6-0393-59ea-873a-a67bc32eb8f4
+
+	/// Confirmed deaths per million after mid-2022. For several countries this is the simple average.
+	measure 'Later deaths per million' =
+			AVERAGE ( Country[Deaths per million after mid-2022] )
+		formatString: #,0.0
+		displayFolder: Vaccination
+		lineageTag: d3022157-42d9-5cb3-93e2-82bdfa9cfa36
+
+	/// Median age in years. For several countries this is the simple average.
+	measure 'Average median age' =
+			AVERAGE ( Country[Median age] )
+		formatString: 0.0
+		displayFolder: Country profile
+		lineageTag: d0a4f34d-fec3-5481-ad42-29a2353e0a89
+
+	/// Income per person in international dollars. For several countries this is the simple average.
+	measure 'Average GDP per capita' =
+			AVERAGE ( Country[GDP per capita] )
+		formatString: #,0
+		displayFolder: Country profile
+		lineageTag: c3c0ae3e-e290-56dc-bce4-9e451cfb6fc1
+
+	/// Average stringency index, from 0 (no measures) to 100 (strictest).
+	measure 'Average stringency' =
+			AVERAGE ( Weekly[Stringency index] )
+		formatString: 0.0
+		displayFolder: Country profile
+		lineageTag: 54c2ef2b-8805-5082-91c5-7f664f650ca6
+
+	/// Place among the 194 countries in the main comparison; 1 is the highest rate. Blank for groups and for countries outside the comparison.
+	measure 'Rank by deaths per million' =
+			IF (
+			    HASONEVALUE ( Country[ISO code] )
+			        && SELECTEDVALUE ( Country[In main comparison] ) = "Yes",
+			    RANKX (
+			        FILTER ( ALL ( Country ), Country[In main comparison] = "Yes" ),
+			        ROUND ( [Deaths per million], 4 )
+			    )
+			)
+		formatString: 0
+		displayFolder: Country profile
+		lineageTag: 0edd24e5-0a5a-5d50-9c92-0650b9b62f1e
+
+	/// Deaths per million in the whole continent of the selected country.
+	measure 'Continent deaths per million' =
+			CALCULATE (
+			    [Deaths per million],
+			    REMOVEFILTERS ( Country ),
+			    VALUES ( Country[Continent] )
+			)
+		formatString: #,0.0
+		displayFolder: Continent comparison
+		lineageTag: 7b9e8dc1-ed03-5cd3-96ab-7f42e4f214b5
+
+	/// Cases per million in the whole continent of the selected country.
+	measure 'Continent cases per million' =
+			CALCULATE (
+			    [Cases per million],
+			    REMOVEFILTERS ( Country ),
+			    VALUES ( Country[Continent] )
+			)
+		formatString: #,0
+		displayFolder: Continent comparison
+		lineageTag: b2613269-0786-55f5-8d8c-2a6a7ffcc260
+
+	/// Share fully vaccinated in the whole continent of the selected country.
+	measure 'Continent fully vaccinated' =
+			CALCULATE (
+			    [Fully vaccinated],
+			    REMOVEFILTERS ( Country ),
+			    VALUES ( Country[Continent] )
+			)
+		formatString: 0.0%
+		displayFolder: Continent comparison
+		lineageTag: 800cf29c-e723-53f9-8050-f8cc93cd8eca
+
+	/// Average stringency index of the countries in the selected country's continent.
+	measure 'Continent stringency' =
+			CALCULATE (
+			    [Average stringency],
+			    REMOVEFILTERS ( Country ),
+			    VALUES ( Country[Continent] )
+			)
+		formatString: 0.0
+		displayFolder: Continent comparison
+		lineageTag: 2e637ff5-bfd4-5f96-b745-cb1cc2bc997a
+
+	/// The week, by its last day, with the most confirmed deaths in the selected period.
+	measure 'Deadliest week' =
+			VAR Weeks =
+			    ADDCOLUMNS ( VALUES ( 'Date'[Week ending] ), "@Deaths", [Confirmed deaths] )
+			VAR Worst =
+			    TOPN ( 1, FILTER ( Weeks, [@Deaths] > 0 ), [@Deaths], DESC, 'Date'[Week ending], ASC )
+			RETURN
+			    MAXX ( Worst, 'Date'[Week ending] )
+		formatString: d mmm yyyy
+		displayFolder: Peaks
+		lineageTag: 90a6f74b-6925-5f8a-94ca-4b0d7f9c6661
+
+	/// Title of the Explorer page: names the selected country and its continent.
+	measure 'Explorer title' =
+			VAR Place =
+			    SELECTEDVALUE ( Country[Country] )
+			VAR Region =
+			    SELECTEDVALUE ( Country[Continent] )
+			RETURN
+			    IF (
+			        ISBLANK ( Place ),
+			        "Choose one country to compare it with its continent",
+			        Place & " compared with " & Region & " as a whole"
+			    )
+		displayFolder: Text and colours
+		lineageTag: 5ff47971-0051-5d3a-b08a-49a47d66b7f9
+
+	/// Name of the selected country, or how many countries are selected.
+	measure 'Selection name' =
+			SELECTEDVALUE (
+			    Country[Country],
+			    FORMAT ( COUNTROWS ( Country ), "#,0" ) & " countries and territories"
+			)
+		displayFolder: Text and colours
+		lineageTag: d8918053-65ec-57a9-81b7-5bebba2242d1
+
+	/// Colour class for deaths per million, the same six classes as the study's map.
+	measure 'Deaths colour' =
+			VAR Rate = [Deaths per million]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( Rate ), BLANK (),
+			        Rate < 100, "#b6d5f8",
+			        Rate < 300, "#84b9f3",
+			        Rate < 1000, "#519ced",
+			        Rate < 2000, "#257de0",
+			        Rate < 3500, "#1b64be",
+			        "#0f4a96"
+			    )
+		displayFolder: Text and colours
+		lineageTag: ff858f4b-5aa4-5d30-958b-a0274d07707b
+
+	/// Not used. Power BI needs one column in every table.
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 2b2b53c5-441a-57b9-af46-38c91ea4c049
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = User
+
+	partition 'Key Measures' = m
+		mode: import
+		source =
+				let
+				    // Holds the measures only; it has no data of its own
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

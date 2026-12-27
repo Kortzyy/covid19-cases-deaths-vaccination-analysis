@@ -1,0 +1,22 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataRoot", "Weekly", "Country", "Date", "Findings", "Key Measures"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'Key Measures'
+ref table Country
+ref table Date
+ref table Findings
+ref table Weekly
+
+ref expression DataRoot

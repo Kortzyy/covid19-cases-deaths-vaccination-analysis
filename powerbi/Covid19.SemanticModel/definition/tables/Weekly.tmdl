@@ -1,0 +1,134 @@
+/// One row per country and week, from data/clean/covid_weekly_clean.csv.
+table Weekly
+	lineageTag: 11cc33b9-a6a7-55a9-a835-9b279733619f
+
+	/// Country code. Links to Country.
+	column 'ISO code'
+		dataType: string
+		isHidden
+		lineageTag: 196a30e7-ac7a-510b-9a7e-a61709db6bbf
+		summarizeBy: none
+		sourceColumn: ISO code
+
+		annotation SummarizationSetBy = User
+
+	/// The Sunday that ends the week. Links to Date.
+	column 'Week ending'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 8bbac7bb-f91b-5fb4-b5fb-7423da3597c6
+		summarizeBy: none
+		sourceColumn: Week ending
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// New confirmed cases in the week. When a country reported several weeks at once, the study spread them back over the weeks it skipped, so some values are not whole numbers.
+	column Cases
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 0666f148-1253-51df-a98c-7a606517d003
+		summarizeBy: none
+		sourceColumn: Cases
+
+		annotation SummarizationSetBy = User
+
+	/// New confirmed deaths in the week, spread back over skipped weeks in the same way as cases.
+	column Deaths
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 28596bc8-3bbc-58d7-8256-6ce5d89efa7d
+		summarizeBy: none
+		sourceColumn: Deaths
+
+		annotation SummarizationSetBy = User
+
+	/// People who had completed the initial vaccine doses by this week. Weeks without a report keep the last reported figure.
+	column 'People fully vaccinated'
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 3fb9916b-fae6-5408-b541-40ba92af6b56
+		summarizeBy: none
+		sourceColumn: People fully vaccinated
+
+		annotation SummarizationSetBy = User
+
+	/// Oxford stringency index in the week, from 0 (no measures) to 100 (strictest).
+	column 'Stringency index'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		lineageTag: 43a29d1c-15c7-50ac-8000-c5d1a2617cdf
+		summarizeBy: none
+		sourceColumn: Stringency index
+
+		annotation SummarizationSetBy = User
+
+	partition Weekly = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        Web.Contents(DataRoot & "data/clean/covid_weekly_clean.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(
+				        Headers,
+				        {
+				            "iso_code", "date", "weekly_cases_adj", "weekly_deaths_adj",
+				            "people_fully_vaccinated_per_hundred", "population", "stringency_index"
+				        }
+				    ),
+				    // An empty text is a missing value, not a zero
+				    Missing = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    // Vaccination is not reported every week, so each country's last figure is carried forward
+				    ByCountry = Table.Group(
+				        Missing,
+				        {"iso_code"},
+				        {{"Rows", each Table.FillDown(Table.Sort(_, {{"date", Order.Ascending}}), {"people_fully_vaccinated_per_hundred"})}}
+				    ),
+				    Filled = Table.Combine(ByCountry[Rows]),
+				    Typed = Table.TransformColumnTypes(
+				        Filled,
+				        {
+				            {"iso_code", type text},
+				            {"date", type date},
+				            {"weekly_cases_adj", type number},
+				            {"weekly_deaths_adj", type number},
+				            {"people_fully_vaccinated_per_hundred", type number},
+				            {"population", type number},
+				            {"stringency_index", type number}
+				        },
+				        "en-US"
+				    ),
+				    // People, not percentages, so that continents and the world add up correctly
+				    People = Table.AddColumn(
+				        Typed,
+				        "People fully vaccinated",
+				        each [people_fully_vaccinated_per_hundred] / 100 * [population],
+				        type number
+				    ),
+				    Renamed = Table.RenameColumns(
+				        People,
+				        {
+				            {"iso_code", "ISO code"},
+				            {"date", "Week ending"},
+				            {"weekly_cases_adj", "Cases"},
+				            {"weekly_deaths_adj", "Deaths"},
+				            {"stringency_index", "Stringency index"}
+				        }
+				    ),
+				    Result = Table.SelectColumns(
+				        Renamed,
+				        {"ISO code", "Week ending", "Cases", "Deaths", "People fully vaccinated", "Stringency index"}
+				    )
+				in
+				    Result
+
+	annotation PBI_ResultType = Table

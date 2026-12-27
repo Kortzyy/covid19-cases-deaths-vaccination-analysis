@@ -21,6 +21,7 @@ By Kurt Russel ([@Kortzyy](https://github.com/Kortzyy)).
 | `outputs/figures/`, `outputs/tables/` | Every chart (PNG) and result table (CSV) |
 | `outputs/html/` | Interactive Plotly charts: country explorer, deaths-per-million map, animated vaccination map |
 | `report/` | The case study report (Markdown, HTML, PDF) and the script that builds it |
+| `powerbi/` | The same data as an interactive Power BI report, saved as a Power BI project. Open `powerbi/Covid19.pbip` in Power BI Desktop |
 | `site/` | Files the website needs: its stylesheet and scripts (`assets/`), the chart data (`data/`), full-screen chart pages (`charts/`), fonts, images and the notebook as a web page. `site/build_site.py` rebuilds the data, images and notebook page |
 
 ## Run it
@@ -41,6 +42,15 @@ The repository doubles as a static website, live at <https://covid19-cases-death
 * The three interactive charts (deaths map, vaccination map, country explorer) are drawn on the page by `site/assets/charts.js` from small data files in `site/data/`, which `site/build_site.py` makes from the notebook's charts in `outputs/html/` and the tables in `data/clean/`.
 * Plotly is served from the site itself (`site/assets/vendor/`, the `plotly.js-geo-dist-min` 4.1.1 bundle, MIT licence), so the site loads nothing from other websites.
 * After running the notebook again, `python site/build_site.py` refreshes the chart data, the images and the notebook page.
+
+## Power BI report
+
+A five-page report built on the cleaned tables in `data/clean/`: Overview, Countries, Vaccination, Explorer and Findings.
+
+1. Install [Power BI Desktop](https://www.microsoft.com/download/details.aspx?id=58494) (free, Windows only; no account needed).
+2. Open `powerbi/Covid19.pbip`, then select **Home > Refresh**. The data loads from this repository, so there is nothing to set up.
+
+[`powerbi/README.md`](powerbi/README.md) describes the pages, the data model and the measures.
 
 ## Data sources
 

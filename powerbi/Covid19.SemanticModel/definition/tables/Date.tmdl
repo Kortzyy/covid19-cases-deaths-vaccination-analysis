@@ -1,0 +1,88 @@
+/// Calendar for the study period.
+table Date
+	lineageTag: a864e3bf-66b2-5487-9072-5989eab1233f
+	dataCategory: Time
+
+	/// Calendar day.
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 5a49c51e-4e40-5eb3-9fc5-dc3c06983251
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Calendar year.
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: a4f581f6-118b-5a38-8b52-9b08648552cd
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	/// Quarter of the year.
+	column Quarter
+		dataType: string
+		lineageTag: 102ceda3-aa42-56a4-af90-30a0487ed2ba
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = User
+
+	/// Sorts Month.
+	column 'Month number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1da97771-0d2e-5d96-b362-e15061eb5d22
+		summarizeBy: none
+		sourceColumn: Month number
+
+		annotation SummarizationSetBy = User
+
+	/// Month of the year.
+	column Month
+		dataType: string
+		lineageTag: b871127c-cde9-571f-9f3e-a9f58972f49e
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month number'
+
+		annotation SummarizationSetBy = User
+
+	/// The Sunday that ends the week. Use it for weekly charts.
+	column 'Week ending'
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: aaa61ea1-7835-5210-a6ae-cd27e7ad74f9
+		summarizeBy: none
+		sourceColumn: Week ending
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    // Every day of the study period: 1 January 2020 to 31 December 2023
+				    Days = List.Dates(#date(2020, 1, 1), 1461, #duration(1, 0, 0, 0)),
+				    AsTable = Table.FromList(Days, Splitter.SplitByNothing(), {"Date"}),
+				    Typed = Table.TransformColumnTypes(AsTable, {{"Date", type date}}),
+				    Year = Table.AddColumn(Typed, "Year", each Date.Year([Date]), Int64.Type),
+				    Quarter = Table.AddColumn(Year, "Quarter", each "Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    MonthNumber = Table.AddColumn(Quarter, "Month number", each Date.Month([Date]), Int64.Type),
+				    Month = Table.AddColumn(MonthNumber, "Month", each Date.ToText([Date], "MMM", "en-US"), type text),
+				    // The weekly data is dated on the Sunday that ends each week
+				    WeekEnding = Table.AddColumn(Month, "Week ending", each Date.EndOfWeek([Date], Day.Monday), type date)
+				in
+				    WeekEnding
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,5 @@
+/// Folder that holds the data files. By default this is the public GitHub repository, so the report refreshes without any set-up. It must end with a slash.
+expression DataRoot = "https://raw.githubusercontent.com/Kortzyy/covid19-cases-deaths-vaccination-analysis/main/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 793f575a-501a-5f0d-9749-1733a475deb1
+
+	annotation PBI_ResultType = Text
