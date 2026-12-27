@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "d74ed41bb6d95878b08a",
   "position": {
     "x": 24,
@@ -50,6 +50,24 @@
             }
           ]
         },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key Measures"
+                    }
+                  },
+                  "Property": "Average GDP per capita"
+                }
+              },
+              "queryRef": "Key Measures.Average GDP per capita",
+              "nativeQueryRef": "Average GDP per capita"
+            }
+          ]
+        },
         "X": {
           "projections": [
             {
@@ -64,7 +82,8 @@
                 }
               },
               "queryRef": "Key Measures.Average median age",
-              "nativeQueryRef": "Average median age"
+              "nativeQueryRef": "Average median age",
+              "active": true
             }
           ]
         },
@@ -83,24 +102,6 @@
               },
               "queryRef": "Key Measures.Deaths per million",
               "nativeQueryRef": "Deaths per million"
-            }
-          ]
-        },
-        "Tooltips": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Key Measures"
-                    }
-                  },
-                  "Property": "Average GDP per capita"
-                }
-              },
-              "queryRef": "Key Measures.Average GDP per capita",
-              "nativeQueryRef": "Average GDP per capita"
             }
           ]
         }

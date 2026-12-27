@@ -5,3 +5,4 @@ relationship d109deae-ad11-5982-b2c8-e905d2eed2ff
 relationship af807fe9-7638-573a-9bbb-15bbde33890f
 	fromColumn: Weekly.'Week ending'
 	toColumn: Date.Date
+

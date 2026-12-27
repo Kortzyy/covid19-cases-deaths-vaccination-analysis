@@ -5,8 +5,9 @@ An interactive version of the COVID-19 case study, built in Power BI from the cl
 ## Open it
 
 1. Install [Power BI Desktop](https://www.microsoft.com/download/details.aspx?id=58494) (free, Windows only). You don't need an account: close the sign-in window if it appears.
-2. Open `Covid19.pbip`.
-3. Select **Home > Refresh**. The charts are empty until you do. If Power BI asks how to connect to `raw.githubusercontent.com`, choose **Anonymous**, then **Connect**.
+2. Download the whole [repository](https://github.com/Kortzyy/covid19-cases-deaths-vaccination-analysis) (**Code > Download ZIP**, then extract it) or clone it. `Covid19.pbip` doesn't open on its own, because the report itself is in the `Covid19.Report` and `Covid19.SemanticModel` folders next to it.
+3. In the `powerbi` folder, open `Covid19.pbip`.
+4. Select **Home > Refresh**. The charts are empty until you do. If Power BI asks how to connect to `raw.githubusercontent.com`, choose **Anonymous**, then **Connect**.
 
 ## Pages
 

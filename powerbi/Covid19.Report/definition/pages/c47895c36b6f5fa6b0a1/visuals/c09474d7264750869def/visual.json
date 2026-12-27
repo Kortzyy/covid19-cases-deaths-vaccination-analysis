@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "c09474d7264750869def",
   "position": {
     "x": 24,
@@ -98,13 +98,6 @@
       "shape": [
         {
           "properties": {
-            "datasourceType": {
-              "expr": {
-                "Literal": {
-                  "Value": "'file_upload'"
-                }
-              }
-            },
             "projectionEnum": {
               "expr": {
                 "Literal": {

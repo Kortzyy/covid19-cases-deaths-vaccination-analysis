@@ -3,22 +3,19 @@ table 'Key Measures'
 	lineageTag: 548952fb-80f6-5c14-9772-c72531344e22
 
 	/// Confirmed cases reported in the selected period.
-	measure 'Confirmed cases' =
-			SUM ( Weekly[Cases] )
+	measure 'Confirmed cases' = SUM ( Weekly[Cases] )
 		formatString: #,0
 		displayFolder: Totals
 		lineageTag: 627e5449-9cf1-5f07-948a-576e2d62a9c8
 
 	/// Confirmed deaths reported in the selected period.
-	measure 'Confirmed deaths' =
-			SUM ( Weekly[Deaths] )
+	measure 'Confirmed deaths' = SUM ( Weekly[Deaths] )
 		formatString: #,0
 		displayFolder: Totals
 		lineageTag: 1463b50e-a1c8-521a-b8b7-f04198f43283
 
 	/// Number of people in the selected countries.
-	measure 'Total population' =
-			SUM ( Country[Population] )
+	measure 'Total population' = SUM ( Country[Population] )
 		formatString: #,0
 		displayFolder: Totals
 		lineageTag: de646ab9-1b4d-5b9e-8741-5181a3bcdbef
@@ -36,22 +33,19 @@ table 'Key Measures'
 		lineageTag: 9dc8abb0-90df-5d1a-8936-8f4777665bf0
 
 	/// Confirmed cases for every million people.
-	measure 'Cases per million' =
-			DIVIDE ( [Confirmed cases], [Rate population] ) * 1000000
+	measure 'Cases per million' = DIVIDE ( [Confirmed cases], [Rate population] ) * 1000000
 		formatString: #,0
 		displayFolder: Rates
 		lineageTag: e05b8fd5-902d-54a3-a657-8f751795b8a3
 
 	/// Confirmed deaths for every million people.
-	measure 'Deaths per million' =
-			DIVIDE ( [Confirmed deaths], [Rate population] ) * 1000000
+	measure 'Deaths per million' = DIVIDE ( [Confirmed deaths], [Rate population] ) * 1000000
 		formatString: #,0.0
 		displayFolder: Rates
 		lineageTag: a17c49d2-43e6-58cf-b781-ceb111e6180a
 
 	/// Confirmed deaths as a share of confirmed cases. It rises when a country tests less and misses mild cases.
-	measure 'Case fatality rate' =
-			DIVIDE ( [Confirmed deaths], [Confirmed cases] )
+	measure 'Case fatality rate' = DIVIDE ( [Confirmed deaths], [Confirmed cases] )
 		formatString: 0.00%
 		displayFolder: Rates
 		lineageTag: 5ecbff0b-adeb-55bf-b594-4e2c46992bad
@@ -70,43 +64,37 @@ table 'Key Measures'
 		lineageTag: 0a834f68-82c2-5feb-a874-6b82cf63c9a9
 
 	/// Share of people who had completed the initial vaccine doses by the last week of the selected period. Countries without vaccination data count in the population only.
-	measure 'Fully vaccinated' =
-			DIVIDE ( [People fully vaccinated], [Total population] )
+	measure 'Fully vaccinated' = DIVIDE ( [People fully vaccinated], [Total population] )
 		formatString: 0.0%
 		displayFolder: Vaccination
 		lineageTag: 76c88bad-a0d0-5ba6-9bd1-14bf7be08179
 
 	/// Share fully vaccinated by 30 June 2022. For several countries this is the simple average.
-	measure 'Vaccinated by mid-2022' =
-			AVERAGE ( Country[Fully vaccinated by mid-2022] )
+	measure 'Vaccinated by mid-2022' = AVERAGE ( Country[Fully vaccinated by mid-2022] )
 		formatString: 0.0%
 		displayFolder: Vaccination
 		lineageTag: cb0336f6-0393-59ea-873a-a67bc32eb8f4
 
 	/// Confirmed deaths per million after mid-2022. For several countries this is the simple average.
-	measure 'Later deaths per million' =
-			AVERAGE ( Country[Deaths per million after mid-2022] )
+	measure 'Later deaths per million' = AVERAGE ( Country[Deaths per million after mid-2022] )
 		formatString: #,0.0
 		displayFolder: Vaccination
 		lineageTag: d3022157-42d9-5cb3-93e2-82bdfa9cfa36
 
 	/// Median age in years. For several countries this is the simple average.
-	measure 'Average median age' =
-			AVERAGE ( Country[Median age] )
+	measure 'Average median age' = AVERAGE ( Country[Median age] )
 		formatString: 0.0
 		displayFolder: Country profile
 		lineageTag: d0a4f34d-fec3-5481-ad42-29a2353e0a89
 
 	/// Income per person in international dollars. For several countries this is the simple average.
-	measure 'Average GDP per capita' =
-			AVERAGE ( Country[GDP per capita] )
+	measure 'Average GDP per capita' = AVERAGE ( Country[GDP per capita] )
 		formatString: #,0
 		displayFolder: Country profile
 		lineageTag: c3c0ae3e-e290-56dc-bce4-9e451cfb6fc1
 
 	/// Average stringency index, from 0 (no measures) to 100 (strictest).
-	measure 'Average stringency' =
-			AVERAGE ( Weekly[Stringency index] )
+	measure 'Average stringency' = AVERAGE ( Weekly[Stringency index] )
 		formatString: 0.0
 		displayFolder: Country profile
 		lineageTag: 54c2ef2b-8805-5082-91c5-7f664f650ca6
@@ -242,3 +230,4 @@ table 'Key Measures'
 				    Source
 
 	annotation PBI_ResultType = Table
+

@@ -48,7 +48,8 @@ The repository doubles as a static website, live at <https://covid19-cases-death
 A five-page report built on the cleaned tables in `data/clean/`: Overview, Countries, Vaccination, Explorer and Findings.
 
 1. Install [Power BI Desktop](https://www.microsoft.com/download/details.aspx?id=58494) (free, Windows only; no account needed).
-2. Open `powerbi/Covid19.pbip`, then select **Home > Refresh**. The data loads from this repository, so there is nothing to set up.
+2. Download this whole repository (**Code > Download ZIP**, then extract it) or clone it. `Covid19.pbip` doesn't open on its own, because the report itself is in the two folders next to it.
+3. Open `powerbi/Covid19.pbip`, then select **Home > Refresh**. The data loads from this repository, so there is nothing to set up.
 
 [`powerbi/README.md`](powerbi/README.md) describes the pages, the data model and the measures.
 

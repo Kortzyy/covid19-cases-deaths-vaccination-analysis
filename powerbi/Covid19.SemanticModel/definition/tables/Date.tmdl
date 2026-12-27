@@ -86,3 +86,4 @@ table Date
 				    WeekEnding
 
 	annotation PBI_ResultType = Table
+

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "730956a1902b5582a300",
   "position": {
     "x": 24,
@@ -50,6 +50,24 @@
             }
           ]
         },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key Measures"
+                    }
+                  },
+                  "Property": "Average median age"
+                }
+              },
+              "queryRef": "Key Measures.Average median age",
+              "nativeQueryRef": "Average median age"
+            }
+          ]
+        },
         "X": {
           "projections": [
             {
@@ -64,7 +82,8 @@
                 }
               },
               "queryRef": "Key Measures.Vaccinated by mid-2022",
-              "nativeQueryRef": "Vaccinated by mid-2022"
+              "nativeQueryRef": "Vaccinated by mid-2022",
+              "active": true
             }
           ]
         },
@@ -83,24 +102,6 @@
               },
               "queryRef": "Key Measures.Later deaths per million",
               "nativeQueryRef": "Later deaths per million"
-            }
-          ]
-        },
-        "Tooltips": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Key Measures"
-                    }
-                  },
-                  "Property": "Average median age"
-                }
-              },
-              "queryRef": "Key Measures.Average median age",
-              "nativeQueryRef": "Average median age"
             }
           ]
         }

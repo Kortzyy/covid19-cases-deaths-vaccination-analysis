@@ -3,3 +3,4 @@ expression DataRoot = "https://raw.githubusercontent.com/Kortzyy/covid19-cases-d
 	lineageTag: 793f575a-501a-5f0d-9749-1733a475deb1
 
 	annotation PBI_ResultType = Text
+
