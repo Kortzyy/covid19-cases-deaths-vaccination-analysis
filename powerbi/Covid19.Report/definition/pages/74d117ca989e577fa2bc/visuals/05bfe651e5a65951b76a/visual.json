@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "05bfe651e5a65951b76a",
   "position": {
-    "x": 520,
+    "x": 552,
     "y": 134,
     "z": 5000,
     "height": 556,
-    "width": 736,
+    "width": 704,
     "tabOrder": 2000
   },
   "visual": {
@@ -148,7 +148,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "150D"
+                  "Value": "140D"
                 }
               }
             }
@@ -162,7 +162,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "430D"
+                  "Value": "424D"
                 }
               }
             }
@@ -176,7 +176,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "108D"
+                  "Value": "104D"
                 }
               }
             }
@@ -288,7 +288,7 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "6D"
+                  "Value": "5D"
                 }
               }
             }
@@ -324,6 +324,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'What the study found'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

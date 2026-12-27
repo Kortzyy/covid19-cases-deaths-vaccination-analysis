@@ -3,9 +3,9 @@
   "name": "8735769d3636580a8e79",
   "position": {
     "x": 24,
-    "y": 576,
+    "y": 566,
     "z": 8000,
-    "height": 114,
+    "height": 124,
     "width": 776,
     "tabOrder": 3000
   },
@@ -259,68 +259,6 @@
             "id": "default"
           }
         }
-      ],
-      "layout": [
-        {
-          "properties": {
-            "style": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Table'"
-                }
-              }
-            },
-            "customizeLines": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "gridlineWidth": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
-                }
-              }
-            },
-            "gridlineColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#e6e6e1'"
-                    }
-                  }
-                }
-              }
-            },
-            "gridlineTransparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            },
-            "gridlineStyle": {
-              "expr": {
-                "Literal": {
-                  "Value": "'solid'"
-                }
-              }
-            },
-            "paddingUniform": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "id": "default"
-          }
-        }
       ]
     },
     "visualContainerObjects": {
@@ -343,6 +281,19 @@
                     }
                   },
                   "Property": "Selection name"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

@@ -5,7 +5,7 @@
     "x": 24,
     "y": 134,
     "z": 6000,
-    "height": 108,
+    "height": 118,
     "width": 1232,
     "tabOrder": 6000
   },
@@ -15,6 +15,20 @@
       "queryState": {
         "Data": {
           "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key Measures"
+                    }
+                  },
+                  "Property": "Confirmed deaths"
+                }
+              },
+              "queryRef": "Key Measures.Confirmed deaths",
+              "nativeQueryRef": "Confirmed deaths"
+            },
             {
               "field": {
                 "Measure": {
@@ -43,34 +57,6 @@
               "queryRef": "Key Measures.Rank by deaths per million",
               "nativeQueryRef": "Rank by deaths per million",
               "displayName": "Rank among 194 countries"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Key Measures"
-                    }
-                  },
-                  "Property": "Confirmed deaths"
-                }
-              },
-              "queryRef": "Key Measures.Confirmed deaths",
-              "nativeQueryRef": "Confirmed deaths"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Key Measures"
-                    }
-                  },
-                  "Property": "Case fatality rate"
-                }
-              },
-              "queryRef": "Key Measures.Case fatality rate",
-              "nativeQueryRef": "Case fatality rate"
             },
             {
               "field": {
@@ -254,68 +240,6 @@
             "id": "default"
           }
         }
-      ],
-      "layout": [
-        {
-          "properties": {
-            "style": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Table'"
-                }
-              }
-            },
-            "customizeLines": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "gridlineWidth": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
-                }
-              }
-            },
-            "gridlineColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#e6e6e1'"
-                    }
-                  }
-                }
-              }
-            },
-            "gridlineTransparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            },
-            "gridlineStyle": {
-              "expr": {
-                "Literal": {
-                  "Value": "'solid'"
-                }
-              }
-            },
-            "paddingUniform": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "id": "default"
-          }
-        }
       ]
     },
     "visualContainerObjects": {
@@ -338,6 +262,19 @@
                     }
                   },
                   "Property": "Explorer title"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -453,7 +390,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Key numbers for the selected country: deaths per million, rank among 194 countries, confirmed deaths, case fatality rate, share fully vaccinated and median age.'"
+                  "Value": "'Key numbers for the selected country: confirmed deaths, deaths per million, rank among 194 countries, share fully vaccinated and median age.'"
                 }
               }
             }

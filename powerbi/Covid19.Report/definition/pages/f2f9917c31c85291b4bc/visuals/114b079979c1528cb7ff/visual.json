@@ -3,9 +3,9 @@
   "name": "114b079979c1528cb7ff",
   "position": {
     "x": 24,
-    "y": 254,
+    "y": 264,
     "z": 7000,
-    "height": 212,
+    "height": 207,
     "width": 608,
     "tabOrder": 5000
   },
@@ -334,6 +334,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Weekly deaths per million people'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

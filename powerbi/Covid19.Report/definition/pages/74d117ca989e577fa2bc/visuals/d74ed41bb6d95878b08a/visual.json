@@ -6,7 +6,7 @@
     "y": 134,
     "z": 4000,
     "height": 556,
-    "width": 480,
+    "width": 512,
     "tabOrder": 3000
   },
   "visual": {
@@ -285,7 +285,7 @@
             "showTitle": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },

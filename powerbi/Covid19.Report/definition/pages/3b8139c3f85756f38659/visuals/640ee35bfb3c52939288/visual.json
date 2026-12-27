@@ -6,8 +6,8 @@
     "y": 134,
     "z": 6000,
     "height": 84,
-    "width": 1232,
-    "tabOrder": 6000
+    "width": 776,
+    "tabOrder": 7000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -70,35 +70,6 @@
               },
               "queryRef": "Key Measures.Case fatality rate",
               "nativeQueryRef": "Case fatality rate"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Key Measures"
-                    }
-                  },
-                  "Property": "Fully vaccinated"
-                }
-              },
-              "queryRef": "Key Measures.Fully vaccinated",
-              "nativeQueryRef": "Fully vaccinated"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Key Measures"
-                    }
-                  },
-                  "Property": "Deadliest week"
-                }
-              },
-              "queryRef": "Key Measures.Deadliest week",
-              "nativeQueryRef": "Deadliest week",
-              "displayName": "Deadliest week, ending"
             }
           ]
         }
@@ -274,72 +245,23 @@
             "id": "default"
           }
         }
-      ],
-      "layout": [
-        {
-          "properties": {
-            "style": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Table'"
-                }
-              }
-            },
-            "customizeLines": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "gridlineWidth": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
-                }
-              }
-            },
-            "gridlineColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#e6e6e1'"
-                    }
-                  }
-                }
-              }
-            },
-            "gridlineTransparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            },
-            "gridlineStyle": {
-              "expr": {
-                "Literal": {
-                  "Value": "'solid'"
-                }
-              }
-            },
-            "paddingUniform": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "id": "default"
-          }
-        }
       ]
     },
     "visualContainerObjects": {
       "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
         {
           "properties": {
             "show": {
@@ -461,7 +383,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Key numbers for the selected countries and years: confirmed cases, confirmed deaths, deaths per million people, case fatality rate, share fully vaccinated and the deadliest week.'"
+                  "Value": "'Key numbers for the selected countries and years: confirmed cases, confirmed deaths, deaths per million people and case fatality rate.'"
                 }
               }
             }

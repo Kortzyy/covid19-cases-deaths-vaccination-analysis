@@ -3,9 +3,9 @@
   "name": "76f9f0fd6d6356b89051",
   "position": {
     "x": 648,
-    "y": 254,
+    "y": 264,
     "z": 8000,
-    "height": 212,
+    "height": 207,
     "width": 608,
     "tabOrder": 4000
   },
@@ -334,6 +334,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Weekly cases per million people'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

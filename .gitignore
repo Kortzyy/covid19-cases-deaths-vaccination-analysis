@@ -10,4 +10,4 @@ data/raw/owid-covid-data.csv
 # The delivery zip and update patch, if you saved them in this folder
 covid19_case_study_project.zip
 covid19_case_study_update.patch
-powerbi-report-v1.patch
+powerbi-report-*.patch

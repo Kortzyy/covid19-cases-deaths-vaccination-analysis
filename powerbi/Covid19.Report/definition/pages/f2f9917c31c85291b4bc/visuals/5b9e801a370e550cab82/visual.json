@@ -3,9 +3,9 @@
   "name": "5b9e801a370e550cab82",
   "position": {
     "x": 648,
-    "y": 478,
+    "y": 483,
     "z": 10000,
-    "height": 212,
+    "height": 207,
     "width": 608,
     "tabOrder": 2000
   },
@@ -341,6 +341,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Stringency of government measures, 0 to 100'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
